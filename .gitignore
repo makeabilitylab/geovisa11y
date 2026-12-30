@@ -61,3 +61,4 @@ yarn-error.log*
 /backend/notebooks/data
 backend/notebooks/writing-to-state-db.ipynb
 /FIXES.md
+/DECEMBER_UPDATE.md

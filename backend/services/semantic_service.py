@@ -10,6 +10,11 @@ from services.openai_client import chat_completion
 
 logger = logging.getLogger(__name__)
 
+def contains_phrase(text, phrases):
+    """Check for any of the phrases as whole words, so "it" does not match "density"."""
+    pattern = r'\b(?:' + '|'.join(re.escape(phrase) for phrase in phrases) + r')\b'
+    return re.search(pattern, text, re.IGNORECASE) is not None
+
 class SemanticService:
     def __init__(self):
         # Define dataset-specific terms
@@ -195,7 +200,10 @@ class SemanticService:
             - Census tracts, zip codes, or other sub-county areas
             - Any other geographic unit that is NOT a state or county
 
+            Return 'false' if the question names no place. Averages and ranges without a place are calculated across all states.
+
             Examples:
+            - "What's the average population density?" -> false (no place named)
             - "What's the population density of Seattle?" -> true (city)
             - "Which region of the United States has the highest population density?" -> true (region)
             - "What's the population density of the United States?" -> true (country as a whole)
@@ -335,12 +343,11 @@ class SemanticService:
         try:
             # First do a simple keyword check to catch obvious cases
             # This helps ensure we don't miss clear ambiguities that the model might overlook
-            lower_question = question.lower()
             location_keywords = ['here', 'this state', 'that state', 'this county', 'that county', 'it', 'its']
             subject_keywords = ['what about', 'how about']
 
-            has_location_reference = any(keyword in lower_question for keyword in location_keywords)
-            has_subject_reference = any(keyword in lower_question for keyword in subject_keywords)
+            has_location_reference = contains_phrase(question, location_keywords)
+            has_subject_reference = contains_phrase(question, subject_keywords)
 
             # If we have an obvious ambiguity, handle it directly without calling the model
             if has_location_reference or has_subject_reference:
@@ -417,6 +424,12 @@ class SemanticService:
                - The input includes "it/its" referring to a location (e.g., "What does it look like?", "What are its neighbors?")
                - The input includes "this/that state/county" without naming it (e.g., "What's the population of this state?")
                - The input includes "the biggest/second largest city" without naming the state context (e.g., "What's the biggest city?")
+               - The input asks for a value or ranks counties but names no place (e.g., "What's the population density?", "population density?", "What percentage of households use gas?", "Give me the top 3 counties by population density"). Mark these as ambiguous even when the Context has a current_location, because the question must be rewritten to name it.
+
+            A question that names no place is NOT ambiguous when it is about all states or no place in particular:
+               - It compares or ranks states (e.g., "Which state has the lowest population density?")
+               - It asks for an average or a range without mentioning counties (e.g., "What's the average population density?")
+               - It asks for a definition or a general relationship (e.g., "What does population density mean?", "Is there a relationship between income and population density?")
 
             2. "subject_reference" - when the subject is ambiguous:
                - The input refers to a previous question's subject without specifying it (e.g., "What about Illinois?")
@@ -541,13 +554,13 @@ class SemanticService:
         except Exception as e:
             logger.error("Error in ambiguity check: %s", e)
             # Fallback to basic check
-            if any(word in question.lower() for word in ['here', 'this state', 'that state', 'it', 'its']):
+            if contains_phrase(question, ['here', 'this state', 'that state', 'it', 'its']):
                 return True, 'location_reference', {
                     'location': location,
                     'type': context_type,
                     'subject': None
                 }
-            if any(word in question.lower() for word in ['what about', 'how about', 'compare', 'largest', 'biggest', 'smallest']):
+            if contains_phrase(question, ['what about', 'how about', 'compare', 'largest', 'biggest', 'smallest']):
                 return True, 'subject_reference', {
                     'location': location,
                     'type': context_type,
