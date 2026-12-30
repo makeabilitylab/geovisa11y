@@ -435,7 +435,7 @@ const Chatbot = ({
                         highlightOnly: false
                     });
                     setMessages(prev => [...prev, {
-                        text: `Focusing on ${data.county_name}, ${data.state}.`,
+                        text: `Focusing on ${data.county_name} County, ${data.state}.`,
                         sender: 'bot'
                     }]);
                     return;

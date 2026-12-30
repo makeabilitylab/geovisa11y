@@ -40,6 +40,7 @@ const DotDensityMap = ({
     const popup = useRef(null);
     // The focus effect also re-runs when county data loads; only announce when focus itself changes
     const lastAnnouncedFocus = useRef(null);
+    const loadingCountiesFor = useRef(null);
     const [selectedDataset, setSelectedDataset] = useState('gas');
     const [geoData, setGeoData] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -171,6 +172,7 @@ const DotDensityMap = ({
         removeLayersSafely(countyLayers);
         removeLayersSafely(countyPatternLayers);
         removeSourceSafely('counties');
+        removeSourceSafely('county-dot-density');
 
         //remove state highlight
         removeLayersSafely(['state-highlight']);
@@ -330,7 +332,12 @@ const DotDensityMap = ({
             // Step 1: Fetch county data
             const data = await fetchCountyData(stateName);
             if (!data) return false;
-            
+
+            // Layers can't be added while the map is still loading or moving, so wait for it to settle
+            if (!map.current.isStyleLoaded()) {
+                await new Promise(resolve => map.current.once('idle', resolve));
+            }
+
             // Step 2: Create and update map layers
             visualizeCountyLayers(data);
             
@@ -654,7 +661,8 @@ const DotDensityMap = ({
             toggleLayerSet(countyLayers, true);
             
             // Check if we already have county data for this state
-            const hasCountyData = countyData && sourceExists('counties');
+            const loadedState = countyData?.features[0]?.properties.state_name;
+            const hasCountyData = loadedState?.toLowerCase() === stateName?.toLowerCase() && sourceExists('counties');
             
             if (hasCountyData) {
                 // We already have county data, just highlight the focused county
@@ -663,15 +671,20 @@ const DotDensityMap = ({
                 if (highlighted && focusChanged) {
                     onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                 }
-            } else {
+            } else if (loadingCountiesFor.current !== stateName) {
                 // We need to display county data first
                 // This will fetch the data and set up the layers
+                // This effect re-runs while the counties load, so only start one load per state
+                loadingCountiesFor.current = stateName;
                 displayingCountyData(stateName).then(() => {
                     setTimeout(() => {
                         focusCountyOnMap(countyName);
                         onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                     }, 500);
-                }).catch(err => console.error('Failed to load county data:', err));
+                }).catch(err => console.error('Failed to load county data:', err))
+                    .finally(() => {
+                        if (loadingCountiesFor.current === stateName) loadingCountiesFor.current = null;
+                    });
             }
         }
         

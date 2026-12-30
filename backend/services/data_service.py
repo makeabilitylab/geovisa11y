@@ -4,6 +4,7 @@
 import geopandas as gpd
 import json
 import logging
+import re
 import threading
 from flask import jsonify
 import numpy as np
@@ -526,6 +527,39 @@ def handle_compare_neighbors(current_dataset, question, current_focus, state_fil
 #######################################
 
 #00_retrieve
+def find_county(county_name, state=None, focused_state=None):
+    """Find a county to navigate to. Without a state in the question, try the focused state first.
+    Returns (county, None) when there is one match, or (None, message) when there isn't"""
+    county_name = re.sub(r'\s+(county|parish)$', '', county_name.strip(), flags=re.IGNORECASE)
+    # Compare letters only, so "St Louis" matches "St. Louis"
+    query = """
+        SELECT DISTINCT county_nam, state_name
+        FROM county
+        WHERE regexp_replace(LOWER(county_nam), '[^a-z]', '', 'g') = regexp_replace(LOWER(?), '[^a-z]', '', 'g')
+        ORDER BY state_name
+    """
+    matches = [{'county': r[0], 'state': r[1]} for r in con.execute(query, [county_name]).fetchall()]
+
+    for name in (state, None if state else focused_state):
+        in_state = [m for m in matches if name and m['state'].lower() == name.lower()]
+        if in_state:
+            return in_state[0], None
+
+    if state:
+        has_counties = con.execute("SELECT COUNT(*) FROM county WHERE LOWER(state_name) = LOWER(?)", [state]).fetchone()[0]
+        if not has_counties:
+            return None, f"This map doesn't have county data for {state}."
+        return None, f"I couldn't find {county_name} County in {state}."
+    if len(matches) == 1:
+        return matches[0], None
+    if not matches:
+        return None, f"I couldn't find a county called {county_name}."
+
+    states = [m['state'] for m in matches]
+    if len(states) > 5:
+        return None, f"There are {len(states)} states with a {matches[0]['county']} County. Which state do you mean?"
+    return None, f"There is a {matches[0]['county']} County in {', '.join(states[:-1])} and {states[-1]}. Which one do you mean?"
+
 def retrieve_value(state_or_county_name, dataset, is_county=False, state=None):
     """Get the exact value for a state/county and dataset"""
     try:

@@ -47,6 +47,7 @@ const ChoroplethMap = ({
     const popup = useRef(null);
     // The focus effect also re-runs when county data loads; only announce when focus itself changes
     const lastAnnouncedFocus = useRef(null);
+    const loadingCountiesFor = useRef(null);
     const [selectedDataset, setSelectedDataset] = useState(
         isTaskPage ? 'pct_tot_co' :
         'ppl_densit'
@@ -559,6 +560,11 @@ const ChoroplethMap = ({
             const data = await fetchCountyData(stateName);
             if (!data) return false;
 
+            // Layers can't be added while the map is still loading or moving, so wait for it to settle
+            if (!map.current.isStyleLoaded()) {
+                await new Promise(resolve => map.current.once('idle', resolve));
+            }
+
             // Step 2: Create and update map layers
             const layersCreated = visualizeCountyLayers(data);
             if (!layersCreated) return false;
@@ -735,7 +741,8 @@ const ChoroplethMap = ({
             toggleLayerSet(countyLayers, true);
 
             // Check if we already have county data for this state
-            const hasCountyData = countyData !== null;
+            const loadedState = countyData?.features[0]?.properties.state_name;
+            const hasCountyData = Boolean(loadedState) && loadedState.toLowerCase() === stateName?.toLowerCase();
 
             if (hasCountyData) {
                 // We already have county data, just highlight the focused county
@@ -744,10 +751,9 @@ const ChoroplethMap = ({
                 if (highlighted && focusChanged) {
                     onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                 }
-            } else {
+            } else if (loadingCountiesFor.current !== stateName) {
                 // We need to display county data first
                 // This will fetch the data and set up the layers
-                // Change made here
                 loadAndFocusCounty(stateName, countyName);
             }
         }
@@ -784,6 +790,8 @@ const ChoroplethMap = ({
      * @param {String} countyName - County to display
      */
     async function loadAndFocusCounty(stateName, countyName) {
+      // This effect re-runs while the counties load, so only start one load per state
+      loadingCountiesFor.current = stateName;
       try {
         // fetch & set up county data
         await displayingCountyData(stateName);
@@ -794,6 +802,8 @@ const ChoroplethMap = ({
         onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
       } catch (err) {
         console.error('Error loading or focusing county:', err);
+      } finally {
+        if (loadingCountiesFor.current === stateName) loadingCountiesFor.current = null;
       }
     }
 

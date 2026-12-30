@@ -652,7 +652,7 @@ class SemanticService:
     def is_navigation_action(self, user_input):
         """
         Check if the input is a navigation action (e.g., "go to", "focus on", "zoom to", etc.)
-        Returns (is_action, location_info) tuple where location_info can be state name or [city, coordinates]
+        Returns (is_action, location_info) tuple where location_info is (type, details) for a state, city, or county
         """
         try:
             response = chat_completion(
@@ -664,13 +664,17 @@ class SemanticService:
                         Return exactly "None" if it's not a navigation command.
                         If it is a navigation command for a state, return a JSON object with "type": "state" and "name": state_name.
                         If it is a navigation command for a city, return a JSON object with "type": "city", "city", "state", and "coordinates".
+                        If it is a navigation command for a county or parish, return a JSON object with "type": "county", "county", and "state". Leave "County" out of the name, and use null for the state if it isn't mentioned.
 
                         Examples:
                         "Take me to California" -> {"type": "state", "name": "California"}
                         "What is the population of Texas" -> "None"
                         "Zoom to NY!" -> {"type": "state", "name": "New York"}
+                        "Take me to Washington DC" -> {"type": "state", "name": "District of Columbia"}
                         "Focus on Seattle" -> {"type": "city", "city": "Seattle", "state": "Washington", "coordinates": [-122.3321, 47.6062]}
                         "Go to Miami please" -> {"type": "city", "city": "Miami", "state": "Florida", "coordinates": [-80.1918, 25.7617]}
+                        "Take me to Westchester county" -> {"type": "county", "county": "Westchester", "state": null}
+                        "Go to Clark County, WA" -> {"type": "county", "county": "Clark", "state": "Washington"}
                         """
                     },
                     {
@@ -709,6 +713,11 @@ class SemanticService:
                         "city": location_info["city"],
                         "state": location_info["state"],
                         "coordinates": location_info["coordinates"]
+                    })
+                elif location_info["type"] == "county":
+                    return True, ("county", {
+                        "county": location_info["county"],
+                        "state": location_info.get("state")
                     })
                 else:  # state navigation
                     return True, ("state", location_info["name"])

@@ -1,7 +1,7 @@
 # routes/api.py
 
 from flask import Blueprint, jsonify, request, make_response
-from services.data_service import fetch_data, answer_question, retrieve_value, fetch_fuel_data
+from services.data_service import fetch_data, answer_question, retrieve_value, fetch_fuel_data, find_county
 from services.semantic_service import SemanticService
 from services.legend_service import answer_legend_question
 from services.openai_client import chat_completion
@@ -196,6 +196,37 @@ def analyze_input():
                     'city_name': info['city'],
                     'state': info['state'],
                     'coordinates': info['coordinates'],
+                    'processing_time_ms': processing_time * 1000,
+                    'question_id': question_id
+                }), 200
+            elif location_type == "county":
+                focused_state = raw_state[0] if isinstance(raw_state, list) and raw_state else raw_state
+                county, message = find_county(info['county'], info['state'], focused_state or None)
+                processing_time = time.time() - start_time
+
+                # Log the final result
+                log_backend_processing(question_id, {
+                    'step': 'final_result',
+                    'result_type': 'action' if county else 'clarification_needed',
+                    'action_type': 'focus_county',
+                    'county_name': county['county'] if county else info['county'],
+                    'state': county['state'] if county else info['state'],
+                    'processing_time_ms': processing_time * 1000
+                })
+
+                if not county:
+                    return jsonify({
+                        'result': message,
+                        'question_type': 'clarification_needed',
+                        'processing_time_ms': processing_time * 1000,
+                        'question_id': question_id
+                    }), 200
+
+                return jsonify({
+                    'is_action': True,
+                    'action_type': 'focus_county',
+                    'county_name': county['county'],
+                    'state': county['state'],
                     'processing_time_ms': processing_time * 1000,
                     'question_id': question_id
                 }), 200
