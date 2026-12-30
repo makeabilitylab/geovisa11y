@@ -60,3 +60,4 @@ yarn-error.log*
 *.db
 /backend/notebooks/data
 backend/notebooks/writing-to-state-db.ipynb
+/FIXES.md

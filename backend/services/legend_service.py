@@ -1,7 +1,6 @@
 import logging
 
-import openai
-from config import DevelopmentConfig
+from services.openai_client import chat_completion
 
 logger = logging.getLogger(__name__)
 
@@ -96,15 +95,13 @@ def answer_legend_question(question, map_legend):
     """
 
     try:
-        openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini",
+        response = chat_completion(
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": question}
             ],
             temperature=0,
-            max_tokens=150
+            max_completion_tokens=150
         )
         answer = response.choices[0].message.content.strip()
     except Exception as e:

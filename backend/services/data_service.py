@@ -10,8 +10,7 @@ import numpy as np
 import pandas as pd
 from libpysal.weights import KNN
 from esda import Moran_Local, Moran
-import openai
-from config import DevelopmentConfig
+from services.openai_client import chat_completion
 from services.semantic_service import SemanticService
 import traceback
 from scipy.stats import chi2_contingency
@@ -773,9 +772,7 @@ def filter(question, dataset):
         Example: "Which states have density less than 100?" -> "<,100"
         Operators: <,>,<=,>=,="""
 
-        openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini",
+        response = chat_completion(
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": question}
@@ -816,9 +813,7 @@ def sort(question, dataset):
         Example: "Which four states have the highest population density?" -> "4"
         """
 
-        openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini",
+        response = chat_completion(
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": question}
@@ -1190,9 +1185,7 @@ def get_gpt_spatial_pattern_summary(lisa_clusters, dataset, state_filter=None):
         {raw_description}
         """
 
-        openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini",
+        response = chat_completion(
             messages=[
                 {
                     "role": "system",

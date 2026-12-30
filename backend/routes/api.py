@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, request, make_response
 from services.data_service import fetch_data, answer_question, retrieve_value, fetch_fuel_data
 from services.semantic_service import SemanticService
 from services.legend_service import answer_legend_question
+from services.openai_client import chat_completion
 import openai
 from config import DevelopmentConfig
 import traceback
@@ -33,10 +34,7 @@ logger = logging.getLogger(__name__)
 def get_openai_response(question):
     """Get a response from OpenAI for questions we can't handle"""
     try:
-        openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-        
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini",
+        response = chat_completion(
             messages=[
                 {
                     "role": "system",
@@ -53,7 +51,7 @@ def get_openai_response(question):
                 }
             ],
             temperature=0,
-            max_tokens=150
+            max_completion_tokens=150
         )
         
         return response.choices[0].message.content
@@ -63,7 +61,7 @@ def get_openai_response(question):
 
 @api.route('/transcribe', methods=['POST', 'OPTIONS'])
 def transcribe_audio():
-    """Proxy Whisper transcription so the OpenAI key stays server-side."""
+    """Proxy audio transcription so the OpenAI key stays server-side."""
     if request.method == 'OPTIONS':
         return '', 200
     try:
@@ -75,7 +73,7 @@ def transcribe_audio():
         client = openai.OpenAI(api_key=DevelopmentConfig.OPENAI_API_KEY)
         transcription = client.audio.transcriptions.create(
             file=(audio_file.filename, audio_file.stream, audio_file.content_type),
-            model='whisper-1',
+            model=DevelopmentConfig.OPENAI_TRANSCRIBE_MODEL,
         )
         return jsonify({'text': transcription.text})
     except Exception as e:

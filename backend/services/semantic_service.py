@@ -1,13 +1,12 @@
 import logging
 
-from config import DevelopmentConfig
-import openai
 import re
 import json
 from configs.config import METRIC_MAPPING_SEMANTIC
 
 # Import MetricInfo dataset information via absolute importing
 from services.MetricInfo import MetricInfo
+from services.openai_client import chat_completion
 
 logger = logging.getLogger(__name__)
 
@@ -66,15 +65,13 @@ class SemanticService:
 
             user_prompt = f"Classify this question about {metric_name}: {question}"
 
-            openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
                 ],
                 temperature=0,
-                max_tokens=20
+                max_completion_tokens=20
             )
 
             question_type = response.choices[0].message.content.strip().lower()
@@ -92,15 +89,13 @@ class SemanticService:
             Example: "What's the population density of New York and California?" -> "New York, California"
             """
 
-            openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": question}
                 ],
                 temperature=0,
-                max_tokens=50
+                max_completion_tokens=50
             )
 
             result = response.choices[0].message.content.strip().lower()
@@ -134,15 +129,13 @@ class SemanticService:
             "What's the density of Texas?" -> "none"
             """
 
-            openai.api_key = DevelopmentConfig.OPENAI_API_KEY
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": question}
                 ],
                 temperature=0,
-                max_tokens=100
+                max_completion_tokens=100
             )
 
             result = response.choices[0].message.content.strip()
@@ -215,8 +208,7 @@ class SemanticService:
 
             geo_user_prompt = f"Question: {question}"
 
-            geo_response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            geo_response = chat_completion(
                 messages=[
                     {"role": "system", "content": geo_scope_prompt},
                     {"role": "user", "content": geo_user_prompt}
@@ -278,8 +270,7 @@ class SemanticService:
 
                 user_prompt = f"Question: {question}"
 
-                response = openai.chat.completions.create(
-                    model="gpt-4o-mini",
+                response = chat_completion(
                     messages=[
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt}
@@ -321,8 +312,7 @@ class SemanticService:
             - Metric: {metric_name}
             - Unit: {unit}"""
 
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
@@ -512,8 +502,7 @@ class SemanticService:
 
             user_prompt = f"Question: {question}\nContext: {context}"
 
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
@@ -631,8 +620,7 @@ class SemanticService:
                 context["conversation_history"] = context_history
 
             user_prompt = f"Question: {question}\nContext: {context}\nAmbiguity Type: {ambiguity_type}"
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt}
@@ -654,8 +642,7 @@ class SemanticService:
         Returns (is_action, location_info) tuple where location_info can be state name or [city, coordinates]
         """
         try:
-            response = openai.chat.completions.create(
-                model="gpt-4o-mini",
+            response = chat_completion(
                 messages=[
                     {
                         "role": "system",
@@ -679,7 +666,7 @@ class SemanticService:
                     }
                 ],
                 temperature=0,
-                max_tokens=100
+                max_completion_tokens=100
             )
 
             result = response.choices[0].message.content.strip()
