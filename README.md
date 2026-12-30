@@ -22,6 +22,18 @@ This repository contains the code for the GeoVisA11y prototype, presented in our
   doi={https://doi.org/10.1145/3772318.3790334}}
 ```
 
+## Versions
+
+| Version | Date | Description |
+|---------|------|-------------|
+| [`main`](https://github.com/makeabilitylab/geovisa11y) | Current | Latest code, still being updated |
+| [`chi26-paper`](https://github.com/makeabilitylab/geovisa11y/tree/chi26-paper) | May 2026 | Code released with the CHI'26 paper |
+| [`user-study`](https://github.com/makeabilitylab/geovisa11y/tree/user-study) | April 2025 | Code used in the user study |
+
+To run GeoVisA11y, use `main`. The two tagged versions are kept for reference. They rely on OpenAI models that are being retired: `gpt-4o-mini` (question answering) on January 14, 2027 and `whisper-1` (speech transcription) on February 26, 2027. After those dates, these features will not work in the tagged versions unless you change the model names in the code.
+
+Because `main` uses newer models and updated prompts, its answers may differ from those reported in the paper.
+
 ## Architecture
 
 - **Frontend** (`src/`): React app with Mapbox GL for choropleth and dot-density map visualizations, plus a speech-enabled chatbot
