@@ -32,7 +32,8 @@ const DotDensityMap = ({
     showingCounties = false,
     onShowingCountiesChange,
     onAnnounce,
-    onLegendChange
+    onLegendChange,
+    patternViewRequest = 0
 }) => {
     const mapContainer = useRef(null);
     const map = useRef(null);
@@ -940,6 +941,20 @@ const DotDensityMap = ({
             setShowRuralLegend(false);
         }
     }, [showSpatialClusters, geoData, focus, showingCounties]);
+
+    // Pattern questions cover the whole map at state level, or the whole focused state at county level
+    useEffect(() => {
+        if (!patternViewRequest || !map.current) return;
+        if (showingCounties && countyData) {
+            zoomToCountyLevel(countyData);
+        } else {
+            map.current.flyTo({
+                center: [-96, 37.8],
+                zoom: 4,
+                duration: 2000
+            });
+        }
+    }, [patternViewRequest]);
 
     // Dot density data generation
     useEffect(() => {

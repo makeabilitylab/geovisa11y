@@ -19,8 +19,11 @@ function App() {
     setCurrentDataset(dataset);
   };
 
+  const [patternViewRequest, setPatternViewRequest] = useState(0);
+
   const handlePatternQuestion = (show) => {
     setShowSpatialClusters(show);
+    if (show) setPatternViewRequest(n => n + 1);
   };
 
   const [focus, setFocus] = useState({
@@ -125,6 +128,7 @@ function App() {
           showingCounties={showingCounties}
           onShowingCountiesChange={handleShowingCountiesChange}
           onLegendChange={setMapLegend}
+          patternViewRequest={patternViewRequest}
         />
         <div
         role="status"

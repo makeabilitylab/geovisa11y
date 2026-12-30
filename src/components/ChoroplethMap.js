@@ -38,7 +38,8 @@ const ChoroplethMap = ({
     onShowingCountiesChange,
     isTaskPage = false,
     onAnnounce,
-    onLegendChange
+    onLegendChange,
+    patternViewRequest = 0
 }) =>
         {
     const mapContainer = useRef(null);
@@ -850,13 +851,6 @@ const ChoroplethMap = ({
                     .catch(error => console.error('Error fetching county LISA clusters:', error));
             } else {
                 // State level LISA clusters
-                // 1. reset zoom
-                map.current.flyTo({
-                    center: [-96, 37.8],
-                    zoom: 4,
-                    duration: 2000
-                });
-                // 2. show state LISA clusters
                 toggleLayerSet(stateLisaLayers, true);
                 toggleLayerSet(countyLisaLayers, false);
 
@@ -880,6 +874,20 @@ const ChoroplethMap = ({
         layerExists,
         sourceExists
     ]);
+
+    // Pattern questions cover the whole map at state level, or the whole focused state at county level
+    useEffect(() => {
+        if (!patternViewRequest || !map.current) return;
+        if (localCountiesVisible && countyData) {
+            zoomToCountyLevel(countyData);
+        } else {
+            map.current.flyTo({
+                center: [-96, 37.8],
+                zoom: 4,
+                duration: 2000
+            });
+        }
+    }, [patternViewRequest]);
 
     const removeLisaLayer = () => {
         if (lisaLayer) {
