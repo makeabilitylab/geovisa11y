@@ -11,6 +11,16 @@ METRIC_MAPPING = {
         'unit': 'people per square mile',
         'is_percentage': False
     },
+    'state_tot_': {
+        'name': 'population',
+        'unit': 'people',
+        'is_percentage': False
+    },
+    'county_tot': {
+        'name': 'population',
+        'unit': 'people',
+        'is_percentage': False
+    },
     'pct_tot_co': {
         'name': 'underserved population',
         'unit': '%',

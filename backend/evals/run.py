@@ -2,6 +2,7 @@
 
 Run from the backend folder:
     python evals/run.py --label baseline
+    python evals/run.py --pipeline interpreter --label interpreter
     python evals/run.py --only retrieve-1 pattern-2
     python evals/run.py --rescore baseline    (score saved answers again after changing a case)
 
@@ -189,10 +190,13 @@ def score(results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--label', help='save the results to evals/results/<label>.json')
+    parser.add_argument('--pipeline', choices=['classic', 'interpreter'], help='default: QUESTION_PIPELINE in .env')
     parser.add_argument('--rescore', metavar='LABEL', help='score the answers in evals/results/<LABEL>.json again')
     parser.add_argument('--only', nargs='+', metavar='ID', help='run only these cases')
     args = parser.parse_args()
     logging.disable(logging.CRITICAL)
+    if args.pipeline:
+        config.DevelopmentConfig.QUESTION_PIPELINE = args.pipeline
 
     cases = json.loads((EVALS / 'cases.json').read_text())
     if args.only:

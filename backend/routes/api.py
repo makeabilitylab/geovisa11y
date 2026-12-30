@@ -3,6 +3,7 @@
 from flask import Blueprint, jsonify, request, make_response
 from services.data_service import fetch_data, answer_question, retrieve_value, fetch_fuel_data, find_county
 from services.semantic_service import SemanticService
+from services.question_service import answer as answer_with_interpreter
 from services.legend_service import answer_legend_question
 from services.openai_client import chat_completion
 import openai
@@ -164,6 +165,25 @@ def analyze_input():
                 current_focus['showing_counties'] = showing_counties
         logger.info(f"Processing input: {user_input} for dataset: {current_dataset}")
         logger.info(f"Conversation history: {conversation_history[:2]}...")
+
+        if DevelopmentConfig.QUESTION_PIPELINE == 'interpreter':
+            response, interpretation = answer_with_interpreter(user_input, {
+                'dataset': current_dataset,
+                'states': raw_state if isinstance(raw_state, list) else (current_focus or {}).get('states') or [raw_state],
+                'county': raw_county,
+                'showing_counties': showing_counties,
+                'legend': map_legend,
+                'history': conversation_history
+            })
+            processing_time = time.time() - start_time
+            log_backend_processing(question_id, {'step': 'interpretation', 'interpretation': interpretation})
+            log_backend_processing(question_id, {
+                'step': 'final_result',
+                'result_type': response.get('question_type') or 'action',
+                'result': response.get('result'),
+                'processing_time_ms': processing_time * 1000
+            })
+            return jsonify({**response, 'processing_time_ms': processing_time * 1000, 'question_id': question_id}), 200
 
         # 1. Check if input is an action using semantic service
         is_action, location_info = semantic_service.is_navigation_action(user_input)

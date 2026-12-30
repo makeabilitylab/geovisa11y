@@ -12,6 +12,8 @@ class Config:
     OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
     OPENAI_MODEL = os.getenv('OPENAI_MODEL') or 'gpt-6-luna'
     OPENAI_TRANSCRIBE_MODEL = os.getenv('OPENAI_TRANSCRIBE_MODEL') or 'gpt-transcribe'
+    # 'classic' is the original chain of model calls, 'interpreter' reads each question once
+    QUESTION_PIPELINE = os.getenv('QUESTION_PIPELINE') or 'classic'
 
 class ProductionConfig(Config):
     DEBUG = False

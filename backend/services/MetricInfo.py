@@ -12,14 +12,11 @@ class MetricInfo:
     # Add a formatting function to the metric info
     def format_value(self, value):
         if self.is_percentage or self.dataset.startswith('pct_'):
-            # Multiply by 100 for percentage values if they're in decimal form (0-1 range)
-            if value < 1:
-                value = value * 100
             return f"{value:.1f}%"
         else:
             # For non-percentage values, format based on the type of metric
-            if self.unit == 'households':
-                # Format household counts as integers
+            if self.unit in ('households', 'people'):
+                # Format counts as integers
                 return f"{int(value):,} {self.unit}"
             elif self.unit:
                 # For other units like population density, use 2 decimal places

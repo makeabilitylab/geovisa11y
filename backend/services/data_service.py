@@ -485,7 +485,7 @@ def handle_cluster(current_dataset, question, current_focus, state_filter, count
 def handle_find_outliers(current_dataset, question, current_focus, state_filter, county_view):
     result = get_lisa_clusters(current_dataset,
                               state_filter if county_view else None)
-    outliers = find_outliers(result, current_dataset)
+    outliers = find_outliers(result, current_dataset, 'counties' if county_view and state_filter else 'states')
     return {
         'result': outliers,
         'dataset': current_dataset,
@@ -560,18 +560,40 @@ def find_county(county_name, state=None, focused_state=None):
         return None, f"There are {len(states)} states with a {matches[0]['county']} County. Which state do you mean?"
     return None, f"There is a {matches[0]['county']} County in {', '.join(states[:-1])} and {states[-1]}. Which one do you mean?"
 
+def county_label(name, geoid):
+    """Name a county the way people do: such as Orleans Parish, Baltimore City or Clark County"""
+    if geoid // 1000 == 22:
+        return f"{name} Parish"
+    if name in ('Carson City', 'District of Columbia'):
+        return name
+    # County codes from 510 up are cities that are not part of any county
+    return f"{name} City" if geoid % 1000 >= 510 else f"{name} County"
+
 def retrieve_value(state_or_county_name, dataset, is_county=False, state=None):
     """Get the exact value for a state/county and dataset"""
     try:
         if is_county and state:  # Only proceed with county lookup if we have both county and state
             query = f"""
-                SELECT county_nam as county_name, state_name,
+                SELECT county_nam as county_name, state_name, GEOID,
                        COALESCE({dataset}, 0) as value
                 FROM county
                 WHERE LOWER(county_nam) LIKE LOWER(?) || '%'
                 AND LOWER(state_name) = LOWER(?)
+                ORDER BY LENGTH(county_nam)  -- the exact name first, so Clay comes before Clayton
             """
-            result = con.execute(query, [state_or_county_name, state]).fetchone()
+            rows = con.execute(query, [state_or_county_name, state]).fetchall()
+            # Six names belong to both a city and a county, such as Baltimore, so give both values
+            same_name = [row for row in rows if row[0] == rows[0][0]]
+            if len(same_name) > 1:
+                metric_info = get_metric_info(dataset)
+                values = [f"{county_label(row[0], row[2])} has {metric_info.format_value(row[-1])}" for row in same_name]
+                description = '' if dataset in ('ppl_densit', 'county_tot') else f" {metric_info.get_description()}"
+                return {
+                    'result': f"In {rows[0][1]}, {' and '.join(values)}{description}.",
+                    'county': rows[0][0],
+                    'state': rows[0][1]
+                }
+            result = rows[0] if rows else None
         else:
             query = f"""
                 SELECT state_name,
@@ -589,8 +611,8 @@ def retrieve_value(state_or_county_name, dataset, is_county=False, state=None):
 
         # Generate response based on location type and dataset
         if is_county:
-            county, state, value = result
-            location_phrase = f"{county} County in {state}"
+            county, state, geoid, value = result
+            location_phrase = f"{county_label(county, geoid)} in {state}"
         else:
             state, value = result
             location_phrase = f"{state}"
@@ -598,8 +620,8 @@ def retrieve_value(state_or_county_name, dataset, is_county=False, state=None):
         # Get description using the helper function
         description = metric_info.get_description()
 
-        # Special case for population density to avoid redundancy
-        if dataset == 'ppl_densit':
+        # The unit already says what these are, so don't repeat it
+        if dataset in ('ppl_densit', 'state_tot_', 'county_tot'):
             return {
                 'result': f"{location_phrase} has {formatted_value}.",
                 'county': county if is_county else None,
@@ -673,7 +695,7 @@ def compare_states(states, dataset):
 
         # Same wording as retrieve_value, e.g. "7.1% of people lacking broadband or computer access"
         def value_phrase(st):
-            if dataset == 'ppl_densit':
+            if dataset in ('ppl_densit', 'state_tot_'):
                 return fmt(st)
             return f"{fmt(st)} {metric_info.get_description()}"
 
@@ -713,17 +735,20 @@ def compare_states(states, dataset):
         return None
 
 #02_find_extremum
-def get_extrema(question, dataset, state_filter=None):
-    """Get highest or lowest value based on question, optionally filtered by state"""
+def get_extrema(question, dataset, state_filter=None, is_highest=None, is_county_question=None):
+    """Get highest or lowest value, optionally filtered by state.
+    Reads the direction and level from the question unless they are given"""
     try:
-        is_highest = any(word in question.lower() for word in ["highest", "most", "largest", "greatest"])
+        if is_highest is None:
+            is_highest = any(word in question.lower() for word in ["highest", "most", "largest", "greatest"])
 
         # Handle state_filter if it's a list
         if isinstance(state_filter, list):
             state_filter = state_filter[0] if state_filter else None
 
         # Check if this is a county-level question
-        is_county_question = 'county' in question.lower()
+        if is_county_question is None:
+            is_county_question = 'county' in question.lower()
 
         # Determine which table to use based on whether it's a county question
         table_name = 'county' if is_county_question else 'state'
@@ -741,7 +766,8 @@ def get_extrema(question, dataset, state_filter=None):
         query = f"""
             SELECT {name_column} as name,
                 {state_column} as state_name,
-                COALESCE({dataset}, 0) as value
+                COALESCE({dataset}, 0) as value,
+                GEOID
             FROM {table_name}
             {where_clause}
             ORDER BY value {'DESC' if is_highest else 'ASC'}
@@ -755,15 +781,11 @@ def get_extrema(question, dataset, state_filter=None):
         metric_info = get_metric_info(dataset)
 
         # Format the location description
-        location_desc = f"{result[0]} County in {result[1]}" if is_county_question else result[0]
+        location_desc = f"{county_label(result[0], result[3])} in {result[1]}" if is_county_question else result[0]
 
         value_str = metric_info.format_value(result[2])
 
-        # Improved sentence structure
-        if metric_info.unit == 'households':
-            response = f"{location_desc} has the {'highest' if is_highest else 'lowest'} number of households {metric_info.name}, with {value_str}."
-        else:
-            response = f"{location_desc} has the {'highest' if is_highest else 'lowest'} {metric_info.name}, with {value_str}."
+        response = f"{location_desc} has the {'highest' if is_highest else 'lowest'} {metric_label(dataset)}, with {value_str}."
 
         return {
             'result': response,
@@ -791,14 +813,14 @@ def get_mean(dataset):
 
         metric_info = get_metric_info(dataset)
 
-        return f"The average {metric_info.name} across all states is {result[0]:.2f} {metric_info.name}."
+        return f"The average {metric_label(dataset)} across all states is {metric_info.format_value(result[0])}."
     except Exception as e:
         logger.error("Error calculating average: %s", e)
         return None
 
 #04_filter
 def filter(question, dataset):
-    """Filter based on conditions"""
+    """Filter states based on the condition in the question"""
     try:
         # Extract condition from question using GPT
         system_prompt = """Extract the numeric condition from the question.
@@ -836,6 +858,65 @@ def filter(question, dataset):
     except Exception as e:
         logger.error("Error in filter_states: %s", e)
         return None
+
+def ranked_places(dataset, state_filter=None, is_highest=True, limit=None, operator=None, value=None, all_counties=False):
+    """Names and formatted values in order, for states, the counties in one state, or all counties"""
+    is_county = bool(state_filter) or all_counties
+    if operator not in (None, '<', '>', '<=', '>=', '='):
+        raise ValueError(f"Unknown operator: {operator}")
+    conditions, params = [f"{dataset} IS NOT NULL"], []
+    if state_filter:
+        conditions.append("LOWER(state_name) = LOWER(?)")
+        params.append(state_filter)
+    if operator:
+        conditions.append(f"{dataset} {operator} ?")
+        params.append(value)
+    name_column = 'county_nam' if is_county else 'state_name'
+    query = f"""
+        SELECT {name_column}, state_name, GEOID, {dataset}
+        FROM {'county' if is_county else 'state'}
+        WHERE {' AND '.join(conditions)}
+        ORDER BY {dataset} {'DESC' if is_highest else 'ASC'}, {name_column}
+        {f'LIMIT {int(limit)}' if limit else ''}
+    """
+    metric_info = get_metric_info(dataset)
+
+    def label(name, state, geoid):
+        if not is_county:
+            return name
+        return county_label(name, geoid) + (f", {state}" if all_counties else "")
+
+    return [(label(name, state, geoid), metric_info.format_value(amount))
+            for name, state, geoid, amount in con.execute(query, params).fetchall()]
+
+def metric_label(dataset):
+    """The metric as it reads in a list, such as number of households with gas heating"""
+    metric_info = get_metric_info(dataset)
+    if metric_info.unit == 'households':
+        return f"number of households {metric_info.name}"
+    return f"percentage of {metric_info.name}" if metric_info.is_percentage else metric_info.name
+
+def rank_places(dataset, state_filter=None, is_highest=True, limit=5, all_counties=False):
+    """List the highest or lowest states, counties in one state, or counties anywhere"""
+    places = ranked_places(dataset, state_filter, is_highest, limit, all_counties=all_counties)
+    kind = f"counties in {state_filter}" if state_filter else "counties" if all_counties else "states"
+    lines = [f"{i}. {name} ({value})" for i, (name, value) in enumerate(places, 1)]
+    return (f"The {len(places)} {kind} with the {'highest' if is_highest else 'lowest'} "
+            f"{metric_label(dataset)}:\n" + "\n".join(lines))
+
+def filter_places(dataset, operator, value, state_filter=None):
+    """List the states, or counties in one state, that meet a condition"""
+    is_highest = operator not in ('<', '<=')
+    places = ranked_places(dataset, state_filter, is_highest, None, operator, value)
+    words = {'<': 'below', '<=': 'at or below', '>': 'above', '>=': 'at or above', '=': 'equal to'}[operator]
+    condition = f"{metric_label(dataset)} {words} {value:,g}{'%' if get_metric_info(dataset).is_percentage else ''}"
+    one, many = ('county', 'counties') if state_filter else ('state', 'states')
+    where = f" in {state_filter}" if state_filter else ""
+    if not places:
+        return f"No {many}{where} have a {condition}."
+    # Values make a long list tiring to listen to
+    names = [f"{name} ({amount})" if len(places) <= 10 else name for name, amount in places]
+    return f"{len(places)} {one if len(places) == 1 else many}{where} {'has' if len(places) == 1 else 'have'} a {condition}: {', '.join(names)}."
 
 #05_sort
 def sort(question, dataset):
@@ -1242,7 +1323,7 @@ def get_gpt_spatial_pattern_summary(lisa_clusters, dataset, state_filter=None):
             return f"I found some patterns in {metric_name} across states, but couldn't generate a detailed summary."
 
 #10_find_outliers
-def find_outliers(lisa_results, dataset):
+def find_outliers(lisa_results, dataset, place_type='states'):
     """Format outlier results from LISA analysis with natural language description (max 3 examples)"""
     try:
         metric_info = get_metric_info(dataset)
@@ -1264,9 +1345,9 @@ def find_outliers(lisa_results, dataset):
             parts.append(f"{states}, where {metric_info.name} is relatively low compared to its neighbors")
 
         if len(parts) == 2:
-            return f"Outliers include states like {parts[0]}. There are also {parts[1]}."
+            return f"Outliers include {place_type} like {parts[0]}. There are also {parts[1]}."
         else:
-            return f"Outliers include states like {parts[0]}."
+            return f"Outliers include {place_type} like {parts[0]}."
 
     except Exception as e:
         logger.error("Error formatting outliers: %s", e)
@@ -1358,7 +1439,7 @@ def compare_with_neighbors(state, dataset):
         query = f"""
             SELECT state_name,
                    COALESCE({dataset}, 0) as value,
-                   neighbors_
+                   a_neighbor
             FROM state
             WHERE LOWER(state_name) = LOWER(?)
         """
@@ -1408,19 +1489,21 @@ def compare_with_neighbors(state, dataset):
         comparison_to_avg = "higher than" if state_value > neighbor_avg else "lower than"
 
         # Format neighbor values with properly capitalized state names
-        neighbor_details = [f"{r[0].title()} ({metric_info.format_value(r[1])})" for r in neighbor_results]
+        neighbor_details = [f"{r[0]} ({metric_info.format_value(r[1])})" for r in neighbor_results]
 
         # Create natural language response with properly capitalized state name
-        response = f"{state_name.title()} has {state_value_formatted} {metric_info.name}, which is {comparison_to_avg} the average of its neighbors. "
+        description = '' if dataset in ('ppl_densit', 'state_tot_') else f" {metric_info.get_description()}"
+        response = f"{state_name} has {state_value_formatted}{description}, which is {comparison_to_avg} the average of its neighbors. "
 
         # Add neighbor details
         if len(neighbor_details) > 1:
-            response += f"Its neighbors range from {neighbor_details[0]} to {neighbor_details[-1]}, "
-        response += f"with neighboring states being {', '.join(neighbor_details[:-1])} and {neighbor_details[-1]}."
+            response += f"From highest to lowest, its neighbors are {', '.join(neighbor_details[:-1])} and {neighbor_details[-1]}."
+        else:
+            response += f"Its only neighbor is {neighbor_details[0]}."
 
         return {
             'result': response,
-            'state': state_name.title()
+            'state': state_name
         }
 
     except Exception as e:
@@ -1429,3 +1512,20 @@ def compare_with_neighbors(state, dataset):
             'result': f"Error comparing {state.title()} with its neighbors",
             'state': state.title()
         }
+
+#13_neighbors
+def get_neighbors(state, county=None):
+    """Names of the states next to a state, or of the counties next to a county.
+    The county list has one neighbor per direction, so it can be incomplete"""
+    if county:
+        row = con.execute("SELECT neighbors_ FROM county WHERE LOWER(county_nam) = LOWER(?) AND LOWER(state_name) = LOWER(?)",
+                          [county, state]).fetchone()
+    else:
+        row = con.execute("SELECT a_neighbor FROM state WHERE LOWER(state_name) = LOWER(?)", [state]).fetchone()
+    return list(dict.fromkeys(name for name in parse_neighbors(row[0]) if name)) if row else []
+
+def get_state_names():
+    """Every state on the map, and whether it has county data"""
+    return dict(con.execute("""
+        SELECT state_name, state_name IN (SELECT DISTINCT state_name FROM county) FROM state
+    """).fetchall())
