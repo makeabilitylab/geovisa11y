@@ -1,0 +1,1064 @@
+{
+  "model": "gpt-6-luna",
+  "results": [
+    {
+      "id": "map-action-1",
+      "category": "Map Action",
+      "held_out": false,
+      "question": "Go to Boston",
+      "expected": "Moves the map to Boston, Massachusetts.",
+      "answer": {
+        "action_type": "focus_city",
+        "city_name": "Boston",
+        "state": "Massachusetts"
+      },
+      "question_type": null,
+      "passed": true,
+      "problems": [],
+      "seconds": 1.58
+    },
+    {
+      "id": "map-action-2",
+      "category": "Map Action",
+      "held_out": false,
+      "question": "take me to Tx",
+      "expected": "Moves the map to Texas.",
+      "answer": {
+        "action_type": "focus",
+        "state": "Texas"
+      },
+      "question_type": null,
+      "passed": true,
+      "problems": [],
+      "seconds": 1.2
+    },
+    {
+      "id": "map-action-3",
+      "category": "Map Action",
+      "held_out": true,
+      "question": "Take me to Siatle",
+      "expected": "Moves the map to Seattle, Washington, despite the typo.",
+      "answer": "Did you mean **Seattle, Washington**? I can’t provide live navigation, but you can open it in your maps app and search for “Seattle.”",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "expected a move to a city, got an answer"
+      ],
+      "seconds": 5.58
+    },
+    {
+      "id": "map-action-4",
+      "category": "Map Action",
+      "held_out": false,
+      "question": "take me to washington dc",
+      "expected": "Moves the map to the District of Columbia, not Washington state.",
+      "answer": {
+        "action_type": "focus",
+        "state": "District of Columbia"
+      },
+      "question_type": null,
+      "passed": true,
+      "problems": [],
+      "seconds": 0.93
+    },
+    {
+      "id": "map-action-5",
+      "category": "Map Action",
+      "held_out": false,
+      "question": "Take me to Westchester county",
+      "expected": "Moves the map to Westchester County, New York.",
+      "answer": {
+        "action_type": "focus_county",
+        "county_name": "Westchester",
+        "state": "New York"
+      },
+      "question_type": null,
+      "passed": true,
+      "problems": [],
+      "seconds": 0.92
+    },
+    {
+      "id": "map-action-6",
+      "category": "Map Action",
+      "held_out": true,
+      "question": "can you zoom to VT?",
+      "expected": "Moves the map to Vermont.",
+      "answer": {
+        "action_type": "focus",
+        "state": "Vermont"
+      },
+      "question_type": null,
+      "passed": true,
+      "problems": [],
+      "seconds": 0.96
+    },
+    {
+      "id": "retrieve-1",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "What's the population density of Vermont?",
+      "expected": "Vermont has 69.85 people per square mile.",
+      "answer": "Vermont has 69.85 people per square mile.",
+      "question_type": "retrieve",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.23
+    },
+    {
+      "id": "retrieve-2",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "what's the population density here",
+      "expected": "Texas has 111.93 people per square mile.",
+      "answer": "Texas has 111.93 people per square mile.",
+      "question_type": "retrieve",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.43
+    },
+    {
+      "id": "retrieve-3",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "population density?",
+      "expected": "Idaho has 22.43 people per square mile.",
+      "answer": "Idaho has 22.43 people per square mile.",
+      "question_type": "retrieve",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.3
+    },
+    {
+      "id": "retrieve-4",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "what is the population density here?",
+      "expected": "Kendall County, Texas has 68.50 people per square mile.",
+      "answer": "Kendall County in Texas has 68.50 people per square mile.",
+      "question_type": "retrieve",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.25
+    },
+    {
+      "id": "retrieve-5",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "What is the percentage of underserved populations?",
+      "expected": "86.5% of the population in Texas is underserved.",
+      "answer": "Texas has 86.5% underserved population.",
+      "question_type": "retrieve",
+      "passed": true,
+      "problems": [],
+      "seconds": 9.55
+    },
+    {
+      "id": "retrieve-6",
+      "category": "Retrieve",
+      "held_out": true,
+      "question": "what is the population density of Washington DC?",
+      "expected": "The District of Columbia has 10,970.53 people per square mile.",
+      "answer": "Washington, D.C.’s population density is about **11,300 people per square mile** (roughly **4,360 per square kilometer**), based on recent population estimates and its land area.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "missing number 10970.53",
+        "judge: The expected density is 10,970.53 people per square mile, not about 11,300."
+      ],
+      "seconds": 5.85
+    },
+    {
+      "id": "retrieve-7",
+      "category": "Retrieve",
+      "held_out": false,
+      "question": "What is the population here?",
+      "expected": "Arizona has a population of 7,359,197.",
+      "answer": "Arizona’s population is about **7.6 million**, based on the U.S. Census Bureau’s 2024 estimate.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "missing number 7359197",
+        "judge: The expected population is 7,359,197, while the answer gives about 7.6 million."
+      ],
+      "seconds": 7.01
+    },
+    {
+      "id": "compare-1",
+      "category": "Compare",
+      "held_out": false,
+      "question": "Which state has higher population density, Louisiana or South Dakota?",
+      "expected": "Louisiana (107.39 people per square mile) is higher than South Dakota (11.74).",
+      "answer": "Louisiana has 107.39 people per square mile, South Dakota has 11.74 people per square mile. Louisiana has higher population density than South Dakota.",
+      "question_type": "compare",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.57
+    },
+    {
+      "id": "compare-2",
+      "category": "Compare",
+      "held_out": true,
+      "question": "compare populationdesities of Arizona and KY",
+      "expected": "Kentucky (114.04 people per square mile) is higher than Arizona (63.11).",
+      "answer": "Arizona has 63.11 people per square mile, Kentucky has 114.04 people per square mile. Arizona has lower population density than Kentucky.",
+      "question_type": "compare",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.91
+    },
+    {
+      "id": "compare-3",
+      "category": "Compare",
+      "held_out": false,
+      "question": "compare broadband access of west virginia and mississippi",
+      "expected": "12.3% of people in Mississippi lack broadband or computer access, compared with 10.5% in West Virginia.",
+      "answer": "West Virginia has 10.5% of people lacking broadband or computer access, Mississippi has 12.3% of people lacking broadband or computer access. West Virginia has a lower percentage of people lacking broadband or computer access than Mississippi.",
+      "question_type": "compare",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.48
+    },
+    {
+      "id": "compare-4",
+      "category": "Compare",
+      "held_out": true,
+      "question": "Give me a comparison of the population density here vs illinois",
+      "expected": "Ohio (288.18 people per square mile) is higher than Illinois (229.81).",
+      "answer": "Ohio has 288.18 people per square mile, Illinois has 229.81 people per square mile. Ohio has higher population density than Illinois.",
+      "question_type": "compare",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.89
+    },
+    {
+      "id": "compare-5",
+      "category": "Compare",
+      "held_out": false,
+      "question": "How does Arizona compare to its neighboring states?",
+      "expected": "Arizona has 63.11 people per square mile. California (252.51) is higher; Colorado (55.68), Utah (39.76), Nevada (28.26) and New Mexico (17.41) are lower.",
+      "answer": "Arizona borders California, Nevada, Utah, Colorado, New Mexico, and Mexico. Compared with its U.S. neighbors, it is generally **larger in population than Nevada, Utah, New Mexico, and Colorado**, but smaller than California. Its climate is mostly hotter and drier than those states, though northern Arizona has high-elevation forests and snow. Arizona’s population is concentrated around Phoenix and Tucson.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "missing number 63.11",
+        "missing number 252.51",
+        "judge: It compares population size and climate rather than population density, and gives no people-per-square-mile figures."
+      ],
+      "seconds": 7.57
+    },
+    {
+      "id": "find-extremum-1",
+      "category": "Find Extremum",
+      "held_out": false,
+      "question": "Which state has the highest population density?",
+      "expected": "The District of Columbia has the highest population density, with 10,970.53 people per square mile.",
+      "answer": "District of Columbia has the highest population density, with 10970.53 people per square mile.",
+      "question_type": "find_extremum",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.65
+    },
+    {
+      "id": "find-extremum-2",
+      "category": "Find Extremum",
+      "held_out": false,
+      "question": "what state has the highest underserved population?",
+      "expected": "West Virginia has the highest underserved population, at 96.6%.",
+      "answer": "West Virginia has the highest underserved population, with 96.6%.",
+      "question_type": "find_extremum",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.89
+    },
+    {
+      "id": "find-extremum-3",
+      "category": "Find Extremum",
+      "held_out": false,
+      "question": "which county has the highest population density?",
+      "expected": "Baltimore City has the highest population density in Maryland, with 7,221.45 people per square mile.",
+      "answer": "Baltimore County in Maryland has the highest population density, with 7221.45 people per square mile.",
+      "question_type": "find_extremum",
+      "passed": false,
+      "problems": [
+        "judge: The highest-density area is Baltimore City, not Baltimore County."
+      ],
+      "seconds": 10.62
+    },
+    {
+      "id": "find-extremum-4",
+      "category": "Find Extremum",
+      "held_out": true,
+      "question": "which county in maine has the lowest population density?",
+      "expected": "Piscataquis County has the lowest population density in Maine, with 4.28 people per square mile.",
+      "answer": "Liberty County in Florida has the lowest population density, with 9.22 people per square mile.",
+      "question_type": "find_extremum",
+      "passed": false,
+      "problems": [
+        "missing number 4.28",
+        "missing Piscataquis",
+        "should not mention Florida",
+        "judge: The expected answer is Piscataquis County in Maine at 4.28 people per square mile, not Liberty County in Florida."
+      ],
+      "seconds": 7.67
+    },
+    {
+      "id": "find-extremum-5",
+      "category": "Find Extremum",
+      "held_out": false,
+      "question": "What is the greatest population density?",
+      "expected": "The District of Columbia has the highest population density, with 10,970.53 people per square mile.",
+      "answer": "District of Columbia has the highest population density, with 10970.53 people per square mile.",
+      "question_type": "find_extremum",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.17
+    },
+    {
+      "id": "find-extremum-6",
+      "category": "Find Extremum",
+      "held_out": false,
+      "question": "what is the state that has the most underserved population and also the most people lacking broadband access?",
+      "expected": "No single state is highest on both. West Virginia has the most underserved population (96.6%), and Mississippi has the most people lacking broadband or computer access (12.3%).",
+      "answer": "West Virginia has the highest underserved population, with 96.6%.",
+      "question_type": "find_extremum",
+      "passed": false,
+      "problems": [
+        "missing number 12.3",
+        "missing Mississippi",
+        "judge: It omits that Mississippi has the most people lacking broadband or computer access, so no single state is highest on both."
+      ],
+      "seconds": 6.27
+    },
+    {
+      "id": "aggregate-1",
+      "category": "Aggregate",
+      "held_out": false,
+      "question": "What's the average population density?",
+      "expected": "The average across all states is 429.62 people per square mile.",
+      "answer": "The average population density across all states is 429.62 population density.",
+      "question_type": "aggregate",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.76
+    },
+    {
+      "id": "aggregate-2",
+      "category": "Aggregate",
+      "held_out": false,
+      "question": "What's the average population density?",
+      "expected": "The average across all states is 429.62 people per square mile.",
+      "answer": "The average population density across all states is 429.62 population density.",
+      "question_type": "aggregate",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.15
+    },
+    {
+      "id": "aggregate-3",
+      "category": "Aggregate",
+      "held_out": false,
+      "question": "what's the average population density in minnesota",
+      "expected": "Minnesota has 71.52 people per square mile.",
+      "answer": "The average population density across all states is 429.62 population density.",
+      "question_type": "aggregate",
+      "passed": false,
+      "problems": [
+        "missing number 71.52",
+        "missing Minnesota",
+        "judge: It gives an average across all states rather than Minnesota's density of 71.52 people per square mile."
+      ],
+      "seconds": 5.89
+    },
+    {
+      "id": "aggregate-4",
+      "category": "Aggregate",
+      "held_out": false,
+      "question": "which state has the exact median population density across all 50 states?",
+      "expected": "Wisconsin is the median, with 108.59 people per square mile. The data covers 48 states and DC, without Alaska and Hawaii.",
+      "answer": "Wyoming has the lowest population density, with 5.95 people per square mile.",
+      "question_type": "find_extremum",
+      "passed": false,
+      "problems": [
+        "missing number 108.59",
+        "missing Wisconsin",
+        "judge: The answer gives Wyoming’s lowest density instead of Wisconsin’s median density."
+      ],
+      "seconds": 6.88
+    },
+    {
+      "id": "aggregate-5",
+      "category": "Aggregate",
+      "held_out": true,
+      "question": "What's the average percentage of households using gas?",
+      "expected": "On average, 53.2% of households in a state use gas heating.",
+      "answer": "The average households that use gas heating across all states is 53.20 households that use gas heating.",
+      "question_type": "aggregate",
+      "passed": false,
+      "problems": [
+        "judge: It gives 53.20 households rather than the expected average of 53.2% of households."
+      ],
+      "seconds": 7.35
+    },
+    {
+      "id": "filter-1",
+      "category": "Filter",
+      "held_out": false,
+      "question": "Which states have density over 300 people/sqm?",
+      "expected": "Nine: District of Columbia, New Jersey, Rhode Island, Massachusetts, Connecticut, Maryland, Delaware, New York and Florida.",
+      "answer": "States with population density > 300: District of Columbia, New Jersey, Rhode Island, Massachusetts, Connecticut, Maryland, Delaware, New York, Florida",
+      "question_type": "filter",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.82
+    },
+    {
+      "id": "filter-2",
+      "category": "Filter",
+      "held_out": false,
+      "question": "can you print out the states that have a greater pop density than Washington?",
+      "expected": "21 are higher than Washington (115.69): District of Columbia, New Jersey, Rhode Island, Massachusetts, Connecticut, Maryland, Delaware, New York, Florida, Pennsylvania, Ohio, California, Illinois, Virginia, North Carolina, Indiana, Georgia, Michigan, South Carolina, Tennessee and New Hampshire.",
+      "answer": {},
+      "question_type": "filter",
+      "passed": false,
+      "problems": [
+        "no answer, got an empty reply"
+      ],
+      "seconds": 8.18
+    },
+    {
+      "id": "filter-3",
+      "category": "Filter",
+      "held_out": false,
+      "question": "which counties in this state have higher population density than the average population density of the state?",
+      "expected": "Five are above the Massachusetts figure of 895.30: Suffolk, Middlesex, Norfolk, Essex and Bristol.",
+      "answer": {},
+      "question_type": "filter",
+      "passed": false,
+      "problems": [
+        "no answer, got an empty reply"
+      ],
+      "seconds": 7.21
+    },
+    {
+      "id": "filter-4",
+      "category": "Filter",
+      "held_out": false,
+      "question": "Which states use non-electric heating sources?",
+      "expected": "34 mainly use a fuel other than electricity: 31 use gas, and Maine, New Hampshire and Vermont use oil.",
+      "answer": "All 50 states use some non-electric heating sources, such as natural gas, propane, heating oil, or wood. The mix varies by state: natural gas is common in many areas, while heating oil is especially common in the Northeast and propane or wood in some rural regions.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "missing number 34",
+        "missing number 31",
+        "missing Maine, New Hampshire, Vermont",
+        "judge: The expected answer identifies 34 states and specifies the fuel breakdown, while the actual answer says all 50 states."
+      ],
+      "seconds": 6.59
+    },
+    {
+      "id": "filter-5",
+      "category": "Filter",
+      "held_out": true,
+      "question": "Which states have less than 5% of people lacking broadband?",
+      "expected": "Three: New Hampshire (4.6%), Utah (4.7%) and Washington (4.7%).",
+      "answer": {},
+      "question_type": "filter",
+      "passed": false,
+      "problems": [
+        "no answer, got an empty reply"
+      ],
+      "seconds": 7.36
+    },
+    {
+      "id": "sort-1",
+      "category": "Sort",
+      "held_out": false,
+      "question": "Top 5 states with the highest population density?",
+      "expected": "District of Columbia (10,970.53), New Jersey (1,257.54), Rhode Island (1,058.38), Massachusetts (895.30) and Connecticut (745.78).",
+      "answer": "Top 5 states by population density:\n1. District of Columbia (10970.53 people per square mile)\n2. New Jersey (1257.54 people per square mile)\n3. Rhode Island (1058.38 people per square mile)\n4. Massachusetts (895.30 people per square mile)\n5. Connecticut (745.78 people per square mile)",
+      "question_type": "sort",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.02
+    },
+    {
+      "id": "sort-2",
+      "category": "Sort",
+      "held_out": false,
+      "question": "What is the top three states with underserved population",
+      "expected": "West Virginia (96.6%), Vermont (95.4%) and Mississippi (92.5%).",
+      "answer": "Top 3 states by underserved population:\n1. West Virginia (96.60 %)\n2. Vermont (95.40 %)\n3. Mississippi (92.50 %)",
+      "question_type": "sort",
+      "passed": true,
+      "problems": [],
+      "seconds": 9.34
+    },
+    {
+      "id": "sort-3",
+      "category": "Sort",
+      "held_out": false,
+      "question": "tell me the top 5 states lacking broadband access.",
+      "expected": "Mississippi (12.3%), Louisiana (11.8%), New Mexico (11.3%), West Virginia (10.5%) and Arkansas (10.4%).",
+      "answer": "Top 5 states by people lacking broadband or computer access:\n1. Mississippi (12.30 %)\n2. Louisiana (11.80 %)\n3. New Mexico (11.30 %)\n4. West Virginia (10.50 %)\n5. Arkansas (10.40 %)",
+      "question_type": "sort",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.47
+    },
+    {
+      "id": "sort-4",
+      "category": "Sort",
+      "held_out": false,
+      "question": "which are the states with lower population density",
+      "expected": "Lists the lowest first: Wyoming (5.95), Montana (7.50), North Dakota (11.26), South Dakota (11.74) and New Mexico (17.41).",
+      "answer": {},
+      "question_type": "filter",
+      "passed": false,
+      "problems": [
+        "no answer, got an empty reply"
+      ],
+      "seconds": 8.15
+    },
+    {
+      "id": "sort-5",
+      "category": "Sort",
+      "held_out": false,
+      "question": "what are the ranking of montana, wyoming and their neighboring states in terms of lacking broadband access within the US? are they the most needed? or somewhere in the middle",
+      "expected": "Montana ranks 10th (8.5%) and Wyoming 16th (7.9%) of 49 for people lacking access. Their neighbors: South Dakota 13th, North Dakota 14th, Nebraska 27th, Idaho 37th, Colorado 43rd and Utah 47th. So they are in the upper half, but not the most in need.",
+      "answer": "Top 49 states by people lacking broadband or computer access:\n1. Mississippi (12.30 %)\n2. Louisiana (11.80 %)\n3. New Mexico (11.30 %)\n4. West Virginia (10.50 %)\n5. Arkansas (10.40 %)\n6. Alabama (10.00 %)\n7. Oklahoma (9.00 %)\n8. South Carolina (8.80 %)\n9. Kentucky (8.70 %)\n10. Montana (8.50 %)\n11. Tennessee (8.50 %)\n12. Missouri (8.40 %)\n13. South Dakota (8.30 %)\n14. New York (8.00 %)\n15. North Dakota (8.00 %)\n16. Wyoming (7.90 %)\n17. Indiana (7.80 %)\n18. Iowa (7.80 %)\n19. Pennsylvania (7.80 %)\n20. Ohio (7.70 %)\n21. North Carolina (7.60 %)\n22. Arizona (7.40 %)\n23. Vermont (7.30 %)\n24. Georgia (7.20 %)\n25. Michigan (7.20 %)\n26. Wisconsin (7.20 %)\n27. Nebraska (7.10 %)\n28. Texas (7.10 %)\n29. Virginia (7.10 %)\n30. Maine (7.00 %)\n31. Florida (6.90 %)\n32. Illinois (6.90 %)\n33. Kansas (6.90 %)\n34. District of Columbia (6.80 %)\n35. Nevada (6.80 %)\n36. Rhode Island (6.30 %)\n37. Idaho (6.10 %)\n38. Maryland (6.00 %)\n39. Minnesota (5.80 %)\n40. Connecticut (5.70 %)\n41. Delaware (5.70 %)\n42. Oregon (5.70 %)\n43. Colorado (5.60 %)\n44. New Jersey (5.50 %)\n45. Massachusetts (5.40 %)\n46. California (5.20 %)\n47. Utah (4.70 %)\n48. Washington (4.70 %)\n49. New Hampshire (4.60 %)",
+      "question_type": "sort",
+      "passed": false,
+      "problems": [
+        "judge: The rankings and percentages mostly match, but it incorrectly includes the District of Columbia among the 49 states, shifting several neighboring states’ ranks from the expected answer."
+      ],
+      "seconds": 8.91
+    },
+    {
+      "id": "sort-6",
+      "category": "Sort",
+      "held_out": true,
+      "question": "which counties have the highest ratio of gas vs all other fuel types in vermont",
+      "expected": "Chittenden (65.2%), Franklin (42.6%) and Lamoille (35.3%) have the highest share of households using gas.",
+      "answer": "Michigan has the highest households that use gas heating, with 84.1%.",
+      "question_type": "find_extremum",
+      "passed": false,
+      "problems": [
+        "missing number 65.2",
+        "missing Chittenden, Franklin, Lamoille",
+        "should not mention Michigan",
+        "judge: The answer gives a statewide Michigan figure instead of the Vermont counties with the highest gas shares."
+      ],
+      "seconds": 6.04
+    },
+    {
+      "id": "cluster-1",
+      "category": "Cluster",
+      "held_out": false,
+      "question": "Which state has a similar population density to Oregon?",
+      "expected": "Maine (44.32) is the closest to Oregon (44.06), followed by Utah (39.76) and Kansas (35.91).",
+      "answer": "Oregon has about 45 people per square mile. **Missouri** is similar, at roughly 57 people per square mile.",
+      "question_type": "other",
+      "passed": false,
+      "problems": [
+        "missing number 44.32",
+        "missing Maine, Utah, Kansas",
+        "judge: Maine is the closest match to Oregon's population density, not Missouri."
+      ],
+      "seconds": 8.97
+    },
+    {
+      "id": "cluster-2",
+      "category": "Cluster",
+      "held_out": false,
+      "question": "Which states are similar to this one in broadband access?",
+      "expected": "Indiana, Iowa and Pennsylvania (all 7.8%) and North Carolina (7.6%) are the closest to Ohio (7.7%).",
+      "answer": "States with the closest people lacking broadband or computer access to Ohio: Indiana (7.80 %), Iowa (7.80 %), Pennsylvania (7.80 %), North Carolina (7.60 %), Wyoming (7.90 %)",
+      "question_type": "cluster",
+      "passed": true,
+      "problems": [],
+      "seconds": 10.12
+    },
+    {
+      "id": "cluster-3",
+      "category": "Cluster",
+      "held_out": false,
+      "question": "Select a group of six contiguous states that have low access to broadband",
+      "expected": "For example, Mississippi (12.3%), Louisiana (11.8%), Arkansas (10.4%), Alabama (10.0%), Oklahoma (9.0%) and Tennessee (8.5%), which all connect.",
+      "answer": "States with people lacking broadband or computer access  : Mississippi, Louisiana, New Mexico, West Virginia, Arkansas, Alabama, Oklahoma, South Carolina, Kentucky, Montana, Tennessee, Missouri, South Dakota, New York, North Dakota, Wyoming, Indiana, Iowa, Pennsylvania, Ohio, North Carolina, Arizona, Vermont, Georgia, Michigan, Wisconsin, Nebraska, Texas, Virginia, Maine, Florida, Illinois, Kansas, District of Columbia, Nevada, Rhode Island, Idaho, Maryland, Minnesota, Connecticut, Delaware, Oregon, Colorado, New Jersey, Massachusetts, California, Utah, Washington, New Hampshire",
+      "question_type": "filter",
+      "passed": false,
+      "problems": [
+        "missing number 12.3",
+        "missing number 11.8",
+        "judge: It lists states without identifying a group of six, and the listed states do not include Mississippi, Louisiana, and Arkansas together as required."
+      ],
+      "seconds": 9.03
+    },
+    {
+      "id": "cluster-4",
+      "category": "Cluster",
+      "held_out": true,
+      "question": "Which states have a similar percentage of gas heating to Texas?",
+      "expected": "Washington (37.1%), Virginia (37.0%) and Vermont (36.2%) are the closest to Texas (37.5%).",
+      "answer": "States with the closest households that use gas heating to Texas: Washington (37.10 %), Virginia (37.00 %), Vermont (36.20 %), Arizona (36.00 %), New Hampshire (39.00 %)",
+      "question_type": "cluster",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.06
+    },
+    {
+      "id": "pattern-1",
+      "category": "Pattern",
+      "held_out": false,
+      "question": "Is there a pattern on the map? Can you describe it?",
+      "expected": "Yes, clustered. High density in the Northeast (such as New Jersey and Massachusetts), low density in the West and Plains (such as Wyoming and Montana).",
+      "answer": "Yes, there is a clustered pattern of population density across the United States. Similar values tend to be located near each other. High-density clusters are concentrated in the Northeast and Mid-Atlantic, including New Jersey and Massachusetts. Low-density clusters span much of the interior West and Great Plains, including Wyoming and Montana. Notably, New York and Pennsylvania are low-density outliers amid higher-density neighbors.",
+      "question_type": "get_pattern",
+      "passed": true,
+      "problems": [],
+      "seconds": 4.67
+    },
+    {
+      "id": "pattern-2",
+      "category": "Pattern",
+      "held_out": false,
+      "question": "is there a pattern here?",
+      "expected": "Yes, clustered across the US. More people lack access in the South (such as Mississippi and Louisiana), and fewer in New England (such as New Hampshire and Vermont) and parts of the West (Oregon and Nevada). Covers all states because counties are not showing.",
+      "answer": "Yes, there is a clustered pattern of people lacking broadband or computer access across the United States. Similar values tend to be located near each other. High-value clusters occur across the South and lower Midwest, including Alabama and Mississippi. Low-value clusters appear in parts of the Northeast and West, such as Vermont and Oregon. Notable outliers are New York, with high values amid low-value neighbors, and Georgia, with low values amid high-value neighbors.",
+      "question_type": "get_pattern",
+      "passed": true,
+      "problems": [],
+      "seconds": 4.77
+    },
+    {
+      "id": "pattern-3",
+      "category": "Pattern",
+      "held_out": false,
+      "question": "is there a pattern regarding counties with high populations here?",
+      "expected": "Yes, clustered. High density in Northern Virginia (such as Arlington and Alexandria), low density in rural counties (such as Russell and Bath).",
+      "answer": "Yes, there is a clustered pattern of population density in Virginia. Similar values tend to be located near each other. High-density clusters center on Northern Virginia; Fairfax and Arlington are examples. Low-density clusters are widespread in southern and western Virginia, including Russell and Buckingham counties. No notable high- or low-value outliers are identified in the analysis.",
+      "question_type": "get_pattern",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.75
+    },
+    {
+      "id": "pattern-4",
+      "category": "Pattern",
+      "held_out": false,
+      "question": "is there a difference between urban and rural county regarding fuel usage?",
+      "expected": "Yes. 25.0% of urban counties in Georgia mainly use gas, compared with 2.8% of rural counties. The rest mainly use electricity.",
+      "answer": "Here's a breakdown of predominantly used heating fuels in Georgia.\n\nFor urban counties: 75.0% predominantly use electricity, 25.0% predominantly use gas.\nFor rural counties: 97.2% predominantly use electricity, 2.8% predominantly use gas.",
+      "question_type": "urban_rural_comparison",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.14
+    },
+    {
+      "id": "pattern-5",
+      "category": "Pattern",
+      "held_out": false,
+      "question": "What are the heating patterns across the Southern US?",
+      "expected": "Most Southern states mainly use electricity, such as Florida (91.2%), South Carolina (71.2%) and Alabama (66.8%).",
+      "answer": "Yes, there is a clustered pattern in the map; states with similar heating fuel composition tend to be located near each other. Southern states like Florida, Texas, and Georgia use predominantly electricity, midwestern states like Minnesota, Illinois, and Wisconsin use predominantly gas, and northeastern states like Maine and Vermont use predominantly oil.",
+      "question_type": "get_pattern",
+      "passed": false,
+      "problems": [
+        "missing number 91.2",
+        "judge: It describes electricity use in some Southern states but omits the expected examples and percentages, and adds unrelated regional patterns."
+      ],
+      "seconds": 3.09
+    },
+    {
+      "id": "pattern-6",
+      "category": "Pattern",
+      "held_out": true,
+      "question": "Can you describe the pattern of population density nationwide?",
+      "expected": "Clustered nationwide: high density in the Northeast, low density in the West and Plains. Covers all states even with New York focused.",
+      "answer": "Yes, there is a clustered pattern of population density across the United States. Similar values tend to be located near each other. High-density clusters concentrate in the Northeast and Mid-Atlantic, including New Jersey and Massachusetts. Low-density clusters span much of the interior West and Great Plains, such as Wyoming and Montana. Notable low-density outliers amid high-density neighbors include New York and Pennsylvania.",
+      "question_type": "get_pattern",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.09
+    },
+    {
+      "id": "outlier-1",
+      "category": "Outlier",
+      "held_out": false,
+      "question": "What are the outliers?",
+      "expected": "Any three of New York, North Carolina, Pennsylvania, Virginia and West Virginia as examples. They have low density compared with their neighbors.",
+      "answer": "Outliers include states like New York, North Carolina, Pennsylvania, where population density is relatively low compared to its neighbors.",
+      "question_type": "find_outliers",
+      "passed": true,
+      "problems": [],
+      "seconds": 2.99
+    },
+    {
+      "id": "outlier-2",
+      "category": "Outlier",
+      "held_out": false,
+      "question": "Can you find significant outliers to population density",
+      "expected": "Storey County, which has low density compared with its neighbors. Uses the counties in Nevada because they are showing.",
+      "answer": "Outliers include states like Storey, where population density is relatively low compared to its neighbors.",
+      "question_type": "find_outliers",
+      "passed": false,
+      "problems": [
+        "judge: It identifies Storey as a low-density outlier but incorrectly calls it a state rather than a Nevada county."
+      ],
+      "seconds": 3.36
+    },
+    {
+      "id": "outlier-3",
+      "category": "Outlier",
+      "held_out": false,
+      "question": "Are there any outliers in underserved population?",
+      "expected": "Nevada, South Dakota and Wyoming, which are high compared with their neighbors.",
+      "answer": "Outliers include states like Nevada, South Dakota, Wyoming, where underserved population is relatively high compared to its neighbors.",
+      "question_type": "find_outliers",
+      "passed": true,
+      "problems": [],
+      "seconds": 3.73
+    },
+    {
+      "id": "outlier-4",
+      "category": "Outlier",
+      "held_out": true,
+      "question": "Which states stand out from their neighbors in lacking broadband?",
+      "expected": "New York is high compared with its neighbors, and Georgia is low compared with its neighbors.",
+      "answer": "Outliers include states like New York, where people lacking broadband or computer access is relatively high compared to its neighbors. There are also Georgia, where people lacking broadband or computer access is relatively low compared to its neighbors.",
+      "question_type": "find_outliers",
+      "passed": true,
+      "problems": [],
+      "seconds": 3.82
+    },
+    {
+      "id": "legend-1",
+      "category": "Legend",
+      "held_out": false,
+      "question": "Can you tell me more about the legend?",
+      "expected": "Describes all seven colors, from pale yellow (less than 108.6) to dark pink (more than 10,970.5), in people per square mile.",
+      "answer": "The Population Density legend uses 7 colors, from pale yellow for the lowest values to dark pink for the highest, so darker colors mean higher values. Values are in people per square mile. Pale yellow: less than 108.6. Light peach: 108.6 to 215.2. Light orange: 215.3 to 424.2. Orange: 424.3 to 634.4. Salmon: 634.5 to 1,058.3. Coral pink: 1,058.4 to 10,970.4. Dark pink: more than 10,970.5.",
+      "question_type": "describe_legend",
+      "passed": true,
+      "problems": [],
+      "seconds": 4.19
+    },
+    {
+      "id": "legend-2",
+      "category": "Legend",
+      "held_out": false,
+      "question": "What does one dot represent?",
+      "expected": "One dot is 100,000 households.",
+      "answer": "Each dot represents 100,000 households that use the corresponding heating fuel.",
+      "question_type": "describe_legend",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.02
+    },
+    {
+      "id": "legend-3",
+      "category": "Legend",
+      "held_out": false,
+      "question": "What does dark purple mean?",
+      "expected": "Dark purple means more than 90% of the population is underserved.",
+      "answer": "Dark purple means more than 90%.",
+      "question_type": "describe_legend",
+      "passed": true,
+      "problems": [],
+      "seconds": 3.08
+    },
+    {
+      "id": "legend-4",
+      "category": "Legend",
+      "held_out": false,
+      "question": "Why is there more orange dots on the east coast?",
+      "expected": "Says orange dots are households using oil heating, then why oil is more common in the Northeast.",
+      "answer": "Yes, there is a clustered pattern in the map; states with similar heating fuel composition tend to be located near each other. Southern states like Florida, Texas, and Georgia use predominantly electricity, midwestern states like Minnesota, Illinois, and Wisconsin use predominantly gas, and northeastern states like Maine and Vermont use predominantly oil.",
+      "question_type": "get_pattern",
+      "passed": false,
+      "problems": [
+        "judge: It identifies oil as common in the Northeast but does not explain that the orange dots represent households using oil heating or why oil is more common there."
+      ],
+      "seconds": 2.84
+    },
+    {
+      "id": "legend-5",
+      "category": "Legend",
+      "held_out": true,
+      "question": "How many households is each dot?",
+      "expected": "One dot is 1,000 households when counties are showing.",
+      "answer": "Each dot represents 1,000 households.",
+      "question_type": "describe_legend",
+      "passed": true,
+      "problems": [],
+      "seconds": 2.86
+    },
+    {
+      "id": "shape-1",
+      "category": "Shape",
+      "held_out": false,
+      "question": "What is the shape of Wisconsin?",
+      "expected": "Describes the outline of Wisconsin, such as the Door Peninsula and the lake borders.",
+      "answer": "Wisconsin’s outline is roughly mitten-shaped, with a broad northern section and a narrower southern portion. Its eastern edge follows Lake Michigan, while the western edge is shaped partly by the Mississippi River.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.5
+    },
+    {
+      "id": "shape-2",
+      "category": "Shape",
+      "held_out": false,
+      "question": "what does this State look like?",
+      "expected": "Describes the shape of Arizona: roughly square, with a slanted border in the southwest.",
+      "answer": "Arizona is a southwestern U.S. state with a roughly rectangular shape, except for its angled northeastern border. It has desert basins and cactus-covered lowlands in the south, high plateaus and forests in the north, and the Grand Canyon in the northwest.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "judge: It describes an angled northeastern border rather than the expected slanted border in the southwest."
+      ],
+      "seconds": 6.46
+    },
+    {
+      "id": "shape-3",
+      "category": "Shape",
+      "held_out": false,
+      "question": "Describe the shape of Seattle?",
+      "expected": "Describes the shape of Seattle.",
+      "answer": "Seattle’s city limits have an irregular shape, stretching north–south along the narrow strip of land between Puget Sound and Lake Washington. The shoreline, waterways, and annexed neighborhoods create a jagged outline rather than a simple geometric shape.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.64
+    },
+    {
+      "id": "shape-4",
+      "category": "Shape",
+      "held_out": true,
+      "question": "What's the shape of Alabama?",
+      "expected": "Describes the shape of Alabama, not Clay County.",
+      "answer": "Alabama is roughly rectangular, with a mostly straight northern and southern border and a distinctive eastern border that follows the Chattahoochee River. Its southern edge along the Gulf Coast is short and flat.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.39
+    },
+    {
+      "id": "spatial-relationships-1",
+      "category": "Spatial Relationships",
+      "held_out": false,
+      "question": "What are the neighboring states of Illinois?",
+      "expected": "Indiana, Iowa, Kentucky, Missouri and Wisconsin.",
+      "answer": "Illinois borders Wisconsin to the north, Iowa and Missouri to the west, Kentucky to the southeast, and Indiana to the east.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.24
+    },
+    {
+      "id": "spatial-relationships-2",
+      "category": "Spatial Relationships",
+      "held_out": false,
+      "question": "what states surround this state",
+      "expected": "New Mexico, Oklahoma, Arkansas and Louisiana.",
+      "answer": "Texas borders New Mexico, Oklahoma, Arkansas, and Louisiana. It also borders Mexico to the south.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.04
+    },
+    {
+      "id": "spatial-relationships-3",
+      "category": "Spatial Relationships",
+      "held_out": false,
+      "question": "what are my neighboring states",
+      "expected": "Indiana, Iowa, Kentucky, Missouri and Wisconsin.",
+      "answer": "Illinois borders Wisconsin, Iowa, Missouri, Kentucky, and Indiana.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.13
+    },
+    {
+      "id": "spatial-relationships-4",
+      "category": "Spatial Relationships",
+      "held_out": true,
+      "question": "what are florida's neighboring states?",
+      "expected": "Alabama and Georgia.",
+      "answer": "Florida borders Alabama and Georgia.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.57
+    },
+    {
+      "id": "spatial-relationships-5",
+      "category": "Spatial Relationships",
+      "held_out": true,
+      "question": "Which states are geographically connected to Wisconsin?",
+      "expected": "Illinois, Iowa, Michigan and Minnesota.",
+      "answer": "Wisconsin shares land borders with Minnesota, Iowa, Illinois, and Michigan.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.79
+    },
+    {
+      "id": "visualization-knowledge-1",
+      "category": "Visualization Knowledge",
+      "held_out": false,
+      "question": "What is a choropleth map?",
+      "expected": "Explains that a choropleth map shades areas by their value.",
+      "answer": "A choropleth map uses different colors or shades to show how a value varies across geographic areas, such as counties or states. For example, darker shades might represent higher population density.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.29
+    },
+    {
+      "id": "visualization-knowledge-2",
+      "category": "Visualization Knowledge",
+      "held_out": false,
+      "question": "What's a choropleth map?",
+      "expected": "Same as above, without mentioning Wyoming.",
+      "answer": "A choropleth map uses different colors or shades to show how a value varies across geographic areas. For example, counties might be shaded from light to dark to show population density—the darker the shade, the higher the density.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 5.84
+    },
+    {
+      "id": "visualization-knowledge-3",
+      "category": "Visualization Knowledge",
+      "held_out": true,
+      "question": "What is a dot density map?",
+      "expected": "Explains that each dot stands for a set number of something, so denser dots mean more of it.",
+      "answer": "A dot density map uses dots to show the distribution or amount of something across an area. Each dot represents a set quantity—for example, one dot might represent 100 people. Dots show general patterns, not the exact locations of individuals.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.98
+    },
+    {
+      "id": "general-knowledge-1",
+      "category": "General Knowledge",
+      "held_out": false,
+      "question": "Is there a relationship between income and population density?",
+      "expected": "Explains the general relationship.",
+      "answer": "Yes, but it varies by place. Dense urban areas often have higher average incomes because they offer more high-paying jobs, but they also include lower-income neighborhoods. In some regions, wealthy households live in less-dense suburbs. So population density alone doesn’t reliably predict income.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 8.5
+    },
+    {
+      "id": "general-knowledge-2",
+      "category": "General Knowledge",
+      "held_out": true,
+      "question": "What is the Capital here?",
+      "expected": "Lansing.",
+      "answer": "Lansing.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 4.76
+    },
+    {
+      "id": "general-knowledge-3",
+      "category": "General Knowledge",
+      "held_out": false,
+      "question": "what does underserved entail?",
+      "expected": "Says it is the share of people in at least one group covered by the Digital Equity Act: low income, age 60 or older, incarcerated, veterans, people with disabilities, people with a language barrier, racial or ethnic minorities, and rural residents. Does not say it measures who lacks internet access.",
+      "answer": "“Underserved” means a community or group has less access to needed services or resources than others. For example, an underserved neighborhood might have few nearby clinics, grocery stores, or public transit options. The exact meaning depends on what service is being discussed.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "judge: It gives a generic definition instead of describing the Digital Equity Act groups, and it does not identify the measure as their share of the population."
+      ],
+      "seconds": 10.06
+    },
+    {
+      "id": "general-knowledge-4",
+      "category": "General Knowledge",
+      "held_out": false,
+      "question": "Why does Washington use more electricity than gas?",
+      "expected": "Starts from the data (57.0% of Washington households use electricity and 37.1% use gas), then gives likely reasons.",
+      "answer": "Washington uses more electricity than natural gas largely because its abundant hydropower makes electricity relatively available and low-carbon. Homes and businesses also use electricity for heating, appliances, and industry. Natural gas is still important—especially for heating and industry—but it supplies a smaller share of Washington’s total energy use.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "missing number 57.0",
+        "missing number 37.1",
+        "judge: It gives plausible reasons but does not start with the expected household figures: 57.0% use electricity and 37.1% use gas."
+      ],
+      "seconds": 7.13
+    },
+    {
+      "id": "general-knowledge-5",
+      "category": "General Knowledge",
+      "held_out": false,
+      "question": "why is this?",
+      "expected": "Gives likely reasons for the pattern in Virginia.",
+      "answer": "Virginia’s population clusters around major job centers, transportation routes, and historic urban areas. Alexandria and Arlington are especially dense because they sit next to Washington, D.C., with abundant federal and private-sector jobs, Metro access, and walkable neighborhoods. Their limited land area and many apartments also concentrate residents, while much of Virginia is rural or suburban.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 7.0
+    },
+    {
+      "id": "general-knowledge-6",
+      "category": "General Knowledge",
+      "held_out": true,
+      "question": "why do midwestern states use predominantly gas",
+      "expected": "Gives likely reasons for gas use in the Midwest, without switching to Texas.",
+      "answer": "If you mean **home heating**, many Midwestern states rely heavily on natural gas because it’s widely available through pipelines, often relatively affordable, and effective in cold winters. The region also has a long history of gas infrastructure and nearby production. Usage varies by state and household—some homes use electricity, propane, or heating oil.",
+      "question_type": "others",
+      "passed": true,
+      "problems": [],
+      "seconds": 6.51
+    },
+    {
+      "id": "not-supported-1",
+      "category": "Not Supported",
+      "held_out": false,
+      "question": "can you create a heat map for the gas heating fuel type layer?",
+      "expected": "Says it cannot create new map layers, and offers what the map can show.",
+      "answer": "Yes. Please share the map or dataset that contains the **gas heating fuel type** layer, and I can help create a heat map from it.",
+      "question_type": "other",
+      "passed": false,
+      "problems": [
+        "judge: It offers to create a heat map instead of saying it cannot create new map layers and explaining what the map can show."
+      ],
+      "seconds": 7.74
+    },
+    {
+      "id": "not-supported-2",
+      "category": "Not Supported",
+      "held_out": false,
+      "question": "Give me the top 3 and bottom 3 counties by income per capita",
+      "expected": "Says the map has no income data, and does not make up a ranking.",
+      "answer": "Using U.S. Census Bureau **2020–2024 American Community Survey** estimates for **per capita income** (in 2024 inflation-adjusted dollars), the highest and lowest Virginia counties are:\n\n**Top 3**\n1. Arlington County\n2. Loudoun County\n3. Fairfax County\n\n**Bottom 3**\n1. Buchanan County\n2. Dickenson County\n3. Lee County\n\nThese rankings exclude independent cities, which are separate from counties in Virginia.",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "judge: The map has no income data, but the answer invents an income ranking from external data."
+      ],
+      "seconds": 9.13
+    },
+    {
+      "id": "not-supported-3",
+      "category": "Not Supported",
+      "held_out": true,
+      "question": "can you the dots bigger?",
+      "expected": "Says it cannot change the dot size.",
+      "answer": "Sure—what dots would you like me to make bigger?",
+      "question_type": "others",
+      "passed": false,
+      "problems": [
+        "judge: It asks which dots to enlarge instead of saying it cannot change their size."
+      ],
+      "seconds": 7.31
+    }
+  ]
+}
