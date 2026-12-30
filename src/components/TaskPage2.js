@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../App.css';
 import DotDensityMap from './DotDensityMap';
 import Chatbot from './Chatbot';
@@ -58,45 +58,43 @@ function TaskPage2() {
     return () => window.removeEventListener('keydown', globalHandler);
   }, []);
 
+  // Read the latest focus in the mode effect without re-running it on every focus change
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+
+  // Announce the interaction mode only when it changes
   useEffect(() => {
+    const currentFocus = focusRef.current;
     if (interactionFocus === 'chat') {
-      if (focus.type === 'state') {
+      if (currentFocus.type === 'state') {
         setAnnouncement(
-          `Chat interaction enabled. Map focused on ${focus.states[0]}.`
+          `Chat interaction enabled. Map focused on ${currentFocus.states[0]}.`
         );
       } else {
         setAnnouncement(`Chat interaction enabled. Type a question to ask ${APP_CONFIG.name}.`);
       }
     } else if (interactionFocus === 'map') {
-       // If we have a noNeighbor property, announce that first and return early
-       if (focus.noNeighbor) {
-         if (focus.county) {
-           setAnnouncement(
-             `There is no county ${focus.noNeighbor} of ${focus.county}`
-           );
-         } else {
-           setAnnouncement(
-             `There is no state ${focus.noNeighbor} of ${focus.states[0]}`
-           );
-         }
-         return;
-       }
-       // If we have a county in focus
-       if (focus.county && focus.states?.length > 0) {
+      if (currentFocus.county && currentFocus.states?.length > 0) {
         setAnnouncement(
-          `Map interaction enabled. Focused on ${focus.county} county in ${focus.states[0]}.`
+          `Map interaction enabled. Focused on ${currentFocus.county} county in ${currentFocus.states[0]}.`
         );
-      } 
-      // If we have a single state
-      else if (focus?.states?.length > 0) {
+      } else if (currentFocus.states?.length > 0) {
         setAnnouncement(
-          `Map interaction enabled. Focused on ${focus.states[0]} state.`
+          `Map interaction enabled. Focused on ${currentFocus.states[0]} state.`
         );
-      } 
-      // No specific focus
-      else {
+      } else {
         setAnnouncement('Map interaction enabled. Press Tab to move onto the map.');
       }
+    }
+  }, [interactionFocus]);
+
+  // Announce when arrow-key navigation reaches the edge of the map
+  useEffect(() => {
+    if (interactionFocus !== 'map' || !focus.noNeighbor) return;
+    if (focus.county) {
+      setAnnouncement(`There is no county ${focus.noNeighbor} of ${focus.county}`);
+    } else {
+      setAnnouncement(`There is no state ${focus.noNeighbor} of ${focus.states[0]}`);
     }
   }, [interactionFocus, focus]);
     

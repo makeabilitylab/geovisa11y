@@ -4,7 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { logMapInteraction } from '../utils/logger';
 import { generateMultiAttributeDotDensity } from '../utils/DotDensityGenerator';
 import { initializeDotDensityLayers } from '../utils/mapInitializer';
-import { useMapLayers } from '../utils/mapUtils';
+import { useMapLayers, formatStateName } from '../utils/mapUtils';
 import { X } from "@phosphor-icons/react";
 
 const DotDensityMap = ({ 
@@ -23,6 +23,8 @@ const DotDensityMap = ({
     const mapContainer = useRef(null);
     const map = useRef(null);
     const popup = useRef(null);
+    // The focus effect also re-runs when county data loads; only announce when focus itself changes
+    const lastAnnouncedFocus = useRef(null);
     const [selectedDataset, setSelectedDataset] = useState('gas');
     const [geoData, setGeoData] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -540,11 +542,11 @@ const DotDensityMap = ({
                 });
                 
                 // Announce the change if requested
-                if (announceChange && isMapInteractive) {
+                if (announceChange) {
                     if (states.length > 1) {
-                        onAnnounce?.(`Now comparing ${states.join(' and ')}`);
+                        onAnnounce?.(`Now comparing ${states.map(formatStateName).join(' and ')}`);
                     } else {
-                        onAnnounce?.(`Now focused on ${states[0]} state`);
+                        onAnnounce?.(`Now focused on ${formatStateName(states[0])} state`);
                     }
                 }
                 
@@ -565,6 +567,9 @@ const DotDensityMap = ({
         // if (!isMapInteractive) {
         //     return;
         //   }
+
+        const focusChanged = lastAnnouncedFocus.current !== focus;
+        lastAnnouncedFocus.current = focus;
 
         // 2. Handle city focus
         if (focus.type === 'city' && focus.city) {
@@ -588,10 +593,7 @@ const DotDensityMap = ({
                 highlightOnly: false
             });
 
-            // Update announcement
-            if (isMapInteractive) {
-                onAnnounce?.(`Now focused on ${name}, ${state}`);
-            }
+            onAnnounce?.(`Now focused on ${name}, ${state}`);
 
             return;
         }
@@ -613,7 +615,7 @@ const DotDensityMap = ({
                 // We already have county data, just highlight the focused county
                 const highlighted = focusCountyOnMap(countyName);
                 
-                if (highlighted && isMapInteractive) {
+                if (highlighted && focusChanged) {
                     onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                 }
             } else {
@@ -622,9 +624,7 @@ const DotDensityMap = ({
                 displayingCountyData(stateName).then(() => {
                     setTimeout(() => {
                         focusCountyOnMap(countyName);
-                        if (isMapInteractive) {
-                            onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
-                        }
+                        onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                     }, 500);
                 }).catch(err => console.error('Failed to load county data:', err));
             }
@@ -633,7 +633,7 @@ const DotDensityMap = ({
         // 5. Handle state focus
         else if (focus.type === 'state' || focus.type === 'compare') {
             // Use the enhanced focusStateOnMap function
-            focusStateOnMap(focus.states);
+            focusStateOnMap(focus.states, focusChanged);
         }
     }, [
         focus, 
@@ -1134,7 +1134,7 @@ const DotDensityMap = ({
                 if (!showingCounties) {
                     displayingCountyData(focus.states[0]);
                     if (isMapInteractive) {
-                        onAnnounce?.(`Showing counties in ${focus.states[0]}. Press Tab to focus on a county.`);
+                        onAnnounce?.(`Showing counties in ${formatStateName(focus.states[0])}. Press Tab to focus on a county.`);
                     }
                 }
             }
@@ -1147,13 +1147,16 @@ const DotDensityMap = ({
                     setCountyData(null);
                     
                     if (focus.type === 'county') {
-                        onFocusChange({
+                        const stateFocus = {
                             type: 'state',
                             states: [focus.states[0]],
                             county: null,
                             city: null,
                             highlightOnly: false
-                        });
+                        };
+                        // Announced below as "Returned to state view"
+                        lastAnnouncedFocus.current = stateFocus;
+                        onFocusChange(stateFocus);
                     }
                     
                     // Clean up county layers
@@ -1173,7 +1176,7 @@ const DotDensityMap = ({
                     
                     focusStateOnMap(focus.states[0]);
                     if (isMapInteractive) {
-                        onAnnounce?.(`Returned to state view of ${focus.states[0]}`);
+                        onAnnounce?.(`Returned to state view, focused on ${formatStateName(focus.states[0])}`);
                     }
                 } else if (focus.type === 'state') {
                     // If we're at state level, reset to national view

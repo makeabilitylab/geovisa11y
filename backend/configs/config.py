@@ -3,8 +3,61 @@ import duckdb
 # Variables
 
 
-# Define a centralized metric mapping dictionary with simplified structure
-# The keys are a dataset
+# Wording used in user-facing answers built by data_service,
+# e.g. "Texas has 7.1% of people lacking broadband or computer access."
+METRIC_MAPPING = {
+    'ppl_densit': {
+        'name': 'population density',
+        'unit': 'people per square mile',
+        'is_percentage': False
+    },
+    'pct_tot_co': {
+        'name': 'underserved population',
+        'unit': '%',
+        'is_percentage': True
+    },
+    'pct_no_bb_': {
+        'name': 'people lacking broadband or computer access',
+        'unit': '%',
+        'is_percentage': True,
+        'prefix': 'of'
+    },
+    'gas': {
+        'name': 'with gas heating',
+        'unit': 'households',
+        'is_percentage': False
+    },
+    'electricit': {
+        'name': 'with electricity heating',
+        'unit': 'households',
+        'is_percentage': False
+    },
+    'oil': {
+        'name': 'with oil heating',
+        'unit': 'households',
+        'is_percentage': False
+    },
+    'pct_gas': {
+        'name': 'households that use gas heating',
+        'unit': '%',
+        'is_percentage': True,
+        'prefix': 'of'
+    },
+    'pct_electr': {
+        'name': 'households that use electricity heating',
+        'unit': '%',
+        'is_percentage': True,
+        'prefix': 'of'
+    },
+    'pct_oil': {
+        'name': 'households that use oil heating',
+        'unit': '%',
+        'is_percentage': True,
+        'prefix': 'of'
+    }
+}
+
+# Wording used in LLM prompts by semantic_service
 METRIC_MAPPING_SEMANTIC = {
     'ppl_densit': {
         'name': 'population density',

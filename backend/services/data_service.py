@@ -4,6 +4,7 @@
 import geopandas as gpd
 import json
 import logging
+import threading
 from flask import jsonify
 import numpy as np
 import pandas as pd
@@ -16,7 +17,7 @@ import traceback
 from scipy.stats import chi2_contingency
 import libpysal
 from scipy.spatial.distance import squareform, pdist
-from configs.config import METRIC_MAPPING_SEMANTIC, get_duckdb_connection
+from configs.config import METRIC_MAPPING, get_duckdb_connection
 
 # Import MetricInfo dataset information via absolute importing
 from services.MetricInfo import MetricInfo
@@ -24,7 +25,23 @@ from services.MetricInfo import MetricInfo
 logger = logging.getLogger(__name__)
 
 # Initialize DuckDB connection
-con = get_duckdb_connection('database/spatial-db.db', True, ['spatial'])
+_db = get_duckdb_connection('database/spatial-db.db', True, ['spatial'])
+_thread_local = threading.local()
+
+
+class _ThreadLocalConnection:
+    """A DuckDB connection must not be used by two threads at once (Flask and gunicorn
+    serve requests in parallel threads), so each thread gets its own cursor on the same database."""
+
+    def __getattr__(self, name):
+        cursor = getattr(_thread_local, 'cursor', None)
+        if cursor is None:
+            cursor = _db.cursor()
+            _thread_local.cursor = cursor
+        return getattr(cursor, name)
+
+
+con = _ThreadLocalConnection()
 
 
 # Initialize the semantic service (Globally scopped)
@@ -35,7 +52,7 @@ def get_metric_info(dataset):
 
     # Define a centralized metric mapping dictionary with simplified structure
     # The keys are a dataset
-    metric_info = METRIC_MAPPING_SEMANTIC.get(dataset, {
+    metric_info = METRIC_MAPPING.get(dataset, {
         'name': dataset,
         'unit': '',
         'is_percentage': dataset.startswith('pct_')
@@ -614,59 +631,50 @@ def compare_states(states, dataset):
         )
 
         metric_info = get_metric_info(dataset)
-        unit = metric_info.unit
         name = metric_info.name
+        is_households = metric_info.unit == 'households'
+        is_percentage = metric_info.is_percentage or dataset.startswith('pct_')
 
-        # Build a per‐state description,
-        # e.g. "California: 28.30 people per square mile"
-        listings = []
-        for st in sorted_states:
-            val = value_by_state[st]
-            listings.append(f"{st}: {val:.2f} {unit}")
+        def fmt(st):
+            return metric_info.format_value(value_by_state[st])
 
-        listing_str = "; ".join(listings)
-        listing_str += "\n"
+        # Same wording as retrieve_value, e.g. "7.1% of people lacking broadband or computer access"
+        def value_phrase(st):
+            if dataset == 'ppl_densit':
+                return fmt(st)
+            return f"{fmt(st)} {metric_info.get_description()}"
 
-        '''
-        # Determine which state has higher value
-        higher_state = state1_data[0] if state1_data[1] > state2_data[1] else state2_data[0]
-        lower_state = state2_data[0] if state1_data[1] > state2_data[1] else state1_data[0]
+        if is_households:
+            label = f"number of households {name}"
+        elif is_percentage:
+            label = f"percentage of {name}"
+        else:
+            label = name
+
+        # e.g. "Illinois has 229.81 people per square mile, Mississippi has 63.06 people per square mile.
+        #       Illinois has higher population density than Mississippi."
+        if len(normalized_input) == 2:
+            first, second = normalized_input
+            first_val, second_val = value_by_state[first], value_by_state[second]
+            if first_val == second_val:
+                verdict = f"{first} and {second} have the same {label}."
+            elif is_households:
+                verdict = f"{first} has {'more' if first_val > second_val else 'fewer'} households {name} than {second}."
+            elif is_percentage:
+                verdict = f"{first} has a {'higher' if first_val > second_val else 'lower'} {label} than {second}."
+            else:
+                verdict = f"{first} has {'higher' if first_val > second_val else 'lower'} {label} than {second}."
+            return f"{first} has {value_phrase(first)}, {second} has {value_phrase(second)}. {verdict}"
+
+        # e.g. "California: 252.51 people per square mile; Texas: 111.93 people per square mile; ..."
+        listing_str = "; ".join(f"{st}: {fmt(st)}" for st in sorted_states)
+        highest = sorted_states[0]
+        lowest = sorted_states[-1]
 
         return (
-            f"{state1_data[0]} has {state1_data[1]:.2f} {metric_info.unit} {metric_info.name} while "
-            f"{state2_data[0]} has {state2_data[1]:.2f} {metric_info.unit}. "
-            f"{higher_state} has higher {metric_info.name} than {lower_state}."
+            f"{listing_str}. "
+            f"The highest {label} is in {highest} ({fmt(highest)}), and the lowest is in {lowest} ({fmt(lowest)})."
         )
-        '''
-
-        # Stating which state is highest and which is lowest
-        highest = sorted_states[0]
-        lowest  = sorted_states[-1]
-        summary = None
-
-        # Need to reformat the 2 state case string
-        '''
-        if (len(states) == 2):
-            summary = (
-                f"{state1_data[0]} has {state1_data[1]:.2f} {metric_info.unit} {metric_info.name} while "
-            f"{state2_data[0]} has {state2_data[1]:.2f} {metric_info.unit}. "
-            f"{higher_state} has higher {metric_info.name} than {lower_state}."
-            )
-        else:
-          summary = (
-              f"{listing_str}. "
-              f"Highest {name} is {highest} ({value_by_state[highest]:.2f} {unit}), while the "
-              f"lowest {name} is {lowest} ({value_by_state[lowest]:.2f} {unit})."
-          )
-        '''
-
-        summary = (
-              f"{listing_str}."
-              "   \n"
-              f"Highest {name} is {highest} ({value_by_state[highest]:.2f} {unit}), while the lowest {name} is {lowest} ({value_by_state[lowest]:.2f} {unit})."
-          )
-
-        return summary
     except Exception as e:
         logger.error("Error comparing states: %s", e)
         return None

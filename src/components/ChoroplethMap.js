@@ -3,7 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { logMapInteraction } from '../utils/logger';
 import { initializeChoroLayers } from '../utils/mapInitializer';
-import { useMapLayers } from '../utils/mapUtils';
+import { useMapLayers, formatStateName } from '../utils/mapUtils';
 import { X } from "@phosphor-icons/react";
 
 const ChoroplethMap = ({
@@ -25,6 +25,8 @@ const ChoroplethMap = ({
     const mapContainer = useRef(null);
     const map = useRef(null);
     const popup = useRef(null);
+    // The focus effect also re-runs when county data loads; only announce when focus itself changes
+    const lastAnnouncedFocus = useRef(null);
     const [selectedDataset, setSelectedDataset] = useState(
         isTaskPage ? 'pct_tot_co' :
         'ppl_densit'
@@ -325,11 +327,11 @@ const ChoroplethMap = ({
                 });
 
                 // Announce the change if requested
-                if (announceChange && isMapInteractive) {
+                if (announceChange) {
                     if (states.length > 1) {
-                        onAnnounce?.(`Now comparing ${states.join(' and ')}`);
+                        onAnnounce?.(`Now comparing ${states.map(formatStateName).join(' and ')}`);
                     } else {
-                        onAnnounce?.(`Now focused on ${states[0]} state`);
+                        onAnnounce?.(`Now focused on ${formatStateName(states[0])} state`);
                     }
                 }
 
@@ -645,6 +647,9 @@ const ChoroplethMap = ({
     useEffect(() => {
         if (!map.current || !layersInitialized || !geoData) return;
 
+        const focusChanged = lastAnnouncedFocus.current !== focus;
+        lastAnnouncedFocus.current = focus;
+
         // Handle city focus
         if (focus.type === 'city' && focus.city) {
             // Fly to the city
@@ -666,10 +671,7 @@ const ChoroplethMap = ({
                 city: focus.city,
                 highlightOnly: false
             });
-            // Update announcement
-            if (isMapInteractive) {
-                onAnnounce?.(`Now focused on ${name}, ${state}`);
-            }
+            onAnnounce?.(`Now focused on ${name}, ${state}`);
 
             return;
         }
@@ -692,7 +694,7 @@ const ChoroplethMap = ({
                 // We already have county data, just highlight the focused county
                 const highlighted = focusCountyOnMap(countyName);
 
-                if (highlighted && isMapInteractive) {
+                if (highlighted && focusChanged) {
                     onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
                 }
             } else {
@@ -706,7 +708,7 @@ const ChoroplethMap = ({
         // Handle state focus
         else if (focus.type === 'state' || focus.type === 'compare') {
             // Use the enhanced focusStateOnMap function
-            focusStateOnMap(focus.states);
+            focusStateOnMap(focus.states, focusChanged);
         }
     }, [
         focus,
@@ -742,9 +744,7 @@ const ChoroplethMap = ({
         await new Promise(resolve => setTimeout(resolve, 500));
         // highlight and announce
         focusCountyOnMap(countyName);
-        if (isMapInteractive) {
-          onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
-        }
+        onAnnounce?.(`Now focused on ${countyName}, ${stateName}`);
       } catch (err) {
         console.error('Error loading or focusing county:', err);
       }
@@ -1252,7 +1252,7 @@ const ChoroplethMap = ({
                 if (!localCountiesVisible) {
                     displayingCountyData(focus.states[0]);
                     if (isMapInteractive) {
-                        onAnnounce?.(`Showing counties in ${focus.states[0]}. Press Tab to focus on a county.`);
+                        onAnnounce?.(`Showing counties in ${formatStateName(focus.states[0])}. Press Tab to focus on a county.`);
                     }
                 }
             }
@@ -1266,13 +1266,16 @@ const ChoroplethMap = ({
                     setCountyData(null);
 
                     if (focus.type === 'county') {
-                        onFocusChange({
+                        const stateFocus = {
                             type: 'state',
                             states: [focus.states[0]],
                             county: null,
                             city: null,
                             highlightOnly: false
-                        });
+                        };
+                        // Announced below as "Returned to state view"
+                        lastAnnouncedFocus.current = stateFocus;
+                        onFocusChange(stateFocus);
                     }
 
                     // Clean up county layers
@@ -1297,7 +1300,7 @@ const ChoroplethMap = ({
 
                     focusStateOnMap(focus.states[0]);
                     if (isMapInteractive) {
-                        onAnnounce?.(`Returned to state view of ${focus.states[0]}`);
+                        onAnnounce?.(`Returned to state view, focused on ${formatStateName(focus.states[0])}`);
                     }
                 } else if (focus.type === 'state') {
                     // If we're at state level, reset to national view

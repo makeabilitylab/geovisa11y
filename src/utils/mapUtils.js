@@ -1,5 +1,13 @@
 import { useCallback } from 'react';
 
+// "district of columbia" -> "District of Columbia"
+export const formatStateName = (name = '') =>
+    name
+        .toLowerCase()
+        .split(' ')
+        .map((word, i) => (i > 0 && word === 'of' ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+        .join(' ');
+
 export const useMapLayers = (map) => {
     const toggleLayerVisibility = useCallback((layerId, isVisible) => {
         if (!map.current || !map.current.getStyle()) return;
