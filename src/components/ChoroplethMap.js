@@ -6,6 +6,24 @@ import { initializeChoroLayers } from '../utils/mapInitializer';
 import { useMapLayers, formatStateName } from '../utils/mapUtils';
 import { X } from "@phosphor-icons/react";
 
+const LISA_LEGEND_ITEMS = [
+    { label: 'High-High Cluster', color: '#e91e63', color_name: 'pink', meaning: 'a high-value area surrounded by other high-value areas, also called a hot spot' },
+    { label: 'Low-Low Cluster', color: '#01579b', color_name: 'dark blue', meaning: 'a low-value area surrounded by other low-value areas, also called a cold spot' },
+    { label: 'High-Low Outlier', color: '#7e57c2', color_name: 'purple', meaning: 'a high-value area surrounded by low-value areas' },
+    { label: 'Low-High Outlier', color: '#00acc1', color_name: 'cyan', meaning: 'a low-value area surrounded by high-value areas' }
+];
+
+// The first class is shown as "< max" and the last as "> min"; middle classes show an inclusive range
+const getLegendRange = (breaks, i) => ({
+    min: i === 0 ? null : breaks[i],
+    max: i === breaks.length - 1 ? null
+        : i === 0 ? breaks[1]
+        : Number((breaks[i + 1] - 0.1).toFixed(1))
+});
+
+const formatLegendRange = ({ min, max }) =>
+    min === null ? `< ${max}` : max === null ? `> ${min}` : `${min}-${max.toFixed(1)}`;
+
 const ChoroplethMap = ({
     focus = { type: null, states: [], county: null, city: null, highlightOnly: false },
     onFocusChange,
@@ -19,7 +37,8 @@ const ChoroplethMap = ({
     showingCounties = false,
     onShowingCountiesChange,
     isTaskPage = false,
-    onAnnounce
+    onAnnounce,
+    onLegendChange
 }) =>
         {
     const mapContainer = useRef(null);
@@ -45,22 +64,49 @@ const ChoroplethMap = ({
         'pct_tot_co': {
             name: 'Underserved Population',
             breaks: [0, 75, 80, 85, 90],
-            colors: ["#f3e0f7", "#e4c7f1", "#b998dd", "#826dba", "#63589f"]
+            colors: ["#f3e0f7", "#e4c7f1", "#b998dd", "#826dba", "#63589f"],
+            colorNames: ["very light lavender", "light lavender", "light purple", "medium purple", "dark purple"]
 
         },
         'pct_no_bb_': {
             name: 'Lacking Broadband Access',
             breaks: [0, 7.5, 10, 12.5, 15,],
-            colors: ["#d1eeea", "#85c4c9", "#68abb8", "#4f90a6","#2a5674"]
+            colors: ["#d1eeea", "#85c4c9", "#68abb8", "#4f90a6","#2a5674"],
+            colorNames: ["very light mint", "light teal", "teal", "blue-teal", "dark blue"]
 
         }
     } : {
         'ppl_densit': {
             name: 'Population Density',
             breaks: [0,108.6, 215.3, 424.3, 634.5, 1058.4, 10970.5],
-            colors: ["#fef6b5", "#ffdd9a", "#ffc285", "#ffa679", "#fa8a76", "#f16d7a", "#e15383"]
+            colors: ["#fef6b5", "#ffdd9a", "#ffc285", "#ffa679", "#fa8a76", "#f16d7a", "#e15383"],
+            colorNames: ["pale yellow", "light peach", "light orange", "orange", "salmon", "coral pink", "dark pink"]
         }
     };
+
+    useEffect(() => {
+        if (!onLegendChange) return;
+        const dataset = datasets[selectedDataset];
+        const legends = [{
+            title: dataset.name,
+            type: 'graduated',
+            unit: selectedDataset === 'ppl_densit' ? 'people per square mile' : '%',
+            items: dataset.breaks.map((_, i) => ({
+                color: dataset.colors[i],
+                color_name: dataset.colorNames[i],
+                ...getLegendRange(dataset.breaks, i)
+            }))
+        }];
+        if (showSpatialClusters) {
+            legends.push({
+                title: 'Hot and Cold Spots',
+                type: 'categorical',
+                symbol: 'outline',
+                items: LISA_LEGEND_ITEMS
+            });
+        }
+        onLegendChange({ map_type: 'choropleth', legends });
+    }, [selectedDataset, showSpatialClusters, isTaskPage, onLegendChange]);
 
     // Replace utility functions with custom hook
     const {
@@ -1536,9 +1582,7 @@ const ChoroplethMap = ({
                                     style={{ backgroundColor: datasets[selectedDataset].colors[i] }}
                                 />
                                 <span className="text-xs">
-                                    {i === 0 ? `< ${datasets[selectedDataset].breaks[1]}` :
-                                     i === datasets[selectedDataset].breaks.length - 1 ? `> ${value}` :
-                                     `${value}-${(datasets[selectedDataset].breaks[i + 1] - 0.1).toFixed(1)}`}
+                                    {formatLegendRange(getLegendRange(datasets[selectedDataset].breaks, i))}
                                     {selectedDataset === 'ppl_densit' || selectedDataset === 'gas' ? '' : '%'}
                                 </span>
                             </div>
@@ -1565,22 +1609,12 @@ const ChoroplethMap = ({
                         </button>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 border-2 border-[#e91e63]"></div>
-                            <span className="text-xs">High-High Cluster</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 border-2 border-[#01579b]"></div>
-                            <span className="text-xs">Low-Low Cluster</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 border-2 border-[#7e57c2]"></div>
-                            <span className="text-xs">High-Low Outlier</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 border-2 border-[#00acc1]"></div>
-                            <span className="text-xs">Low-High Outlier</span>
-                        </div>
+                        {LISA_LEGEND_ITEMS.map(item => (
+                            <div key={item.label} className="flex items-center">
+                                <div className="w-4 h-4 mr-2 border-2" style={{ borderColor: item.color }}></div>
+                                <span className="text-xs">{item.label}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}

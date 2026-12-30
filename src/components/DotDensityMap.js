@@ -7,6 +7,19 @@ import { initializeDotDensityLayers } from '../utils/mapInitializer';
 import { useMapLayers, formatStateName } from '../utils/mapUtils';
 import { X } from "@phosphor-icons/react";
 
+const COUNTY_HOUSEHOLDS_PER_DOT = 1000;
+
+const PREDOMINANT_FUEL_LEGEND_ITEMS = [
+    { label: 'Gas', color: '#7e57c2', color_name: 'purple', meaning: 'states where gas is the most common heating fuel' },
+    { label: 'Electricity', color: '#26a69a', color_name: 'teal', meaning: 'states where electricity is the most common heating fuel' },
+    { label: 'Oil', color: '#f57f17', color_name: 'orange', meaning: 'states where oil is the most common heating fuel' }
+];
+
+const COUNTY_TYPE_LEGEND_ITEMS = [
+    { label: 'Rural Counties', color: '#ffee58', color_name: 'yellow', meaning: 'counties classified as rural' },
+    { label: 'Urban Counties', color: '#ff8a65', color_name: 'light coral', meaning: 'counties classified as not rural' }
+];
+
 const DotDensityMap = ({ 
     focus = { type: null, states: [], county: null, city: null, highlightOnly: false },
     onFocusChange,
@@ -18,7 +31,8 @@ const DotDensityMap = ({
     onMapClick, 
     showingCounties = false,
     onShowingCountiesChange,
-    onAnnounce
+    onAnnounce,
+    onLegendChange
 }) => {
     const mapContainer = useRef(null);
     const map = useRef(null);
@@ -47,20 +61,50 @@ const DotDensityMap = ({
     const fuelTypes = {
         gas: {
             name: 'Gas Heating',
+            label: 'Gas',
             color: '#7e57c2',
+            colorName: 'purple',
             dotValue: 100000
         },
         electricity: {
             name: 'Electric Heating',
+            label: 'Electricity',
             color: '#26a69a', 
+            colorName: 'teal',
             dotValue: 100000
         },
         oil: {
             name: 'Oil Heating',
+            label: 'Oil',
             color: '#f57f17',
+            colorName: 'orange',
             dotValue: 100000
         }
     };
+
+    const householdsPerDot = (fuel) => showingCounties ? COUNTY_HOUSEHOLDS_PER_DOT : fuel.dotValue;
+
+    useEffect(() => {
+        if (!onLegendChange) return;
+        const legends = [{
+            title: 'Heating Fuel Types',
+            type: 'categorical',
+            symbol: 'dot',
+            items: Object.values(fuelTypes).map(fuel => ({
+                label: fuel.label,
+                color: fuel.color,
+                color_name: fuel.colorName,
+                meaning: `each dot represents ${householdsPerDot(fuel).toLocaleString('en-US')} households that use ${fuel.label.toLowerCase()} heating`
+            }))
+        }];
+        if (showPredominantFuelLegend) {
+            legends.push({ title: 'Predominant Heating Fuel', type: 'categorical', symbol: 'shading', items: PREDOMINANT_FUEL_LEGEND_ITEMS });
+        }
+        if (showRuralLegend) {
+            legends.push({ title: 'County Type', type: 'categorical', symbol: 'shading', items: COUNTY_TYPE_LEGEND_ITEMS });
+        }
+        onLegendChange({ map_type: 'dot_density', legends });
+    }, [showingCounties, showPredominantFuelLegend, showRuralLegend, onLegendChange]);
 
     // Replace utility functions with custom hook
     const {
@@ -138,7 +182,7 @@ const DotDensityMap = ({
 
         // Generate county dot density data
         // Use a much smaller dot value for counties (1000 instead of 100,000)
-        const countyDotData = generateMultiAttributeDotDensity(data, fuelTypes, 1000);
+        const countyDotData = generateMultiAttributeDotDensity(data, fuelTypes, COUNTY_HOUSEHOLDS_PER_DOT);
         
         // Add county dot density source
         map.current.addSource('county-dot-density', {
@@ -1329,18 +1373,12 @@ const DotDensityMap = ({
                 <div className="mt-2">
                     <h3 className="text-sm font-bold mb-2">Heating Fuel Types</h3>
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 rounded-full" style={{ backgroundColor: '#7e57c2' }}></div>
-                            <span className="text-xs">Gas (1 dot = 100,000 households)</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 rounded-full" style={{ backgroundColor: '#26a69a' }}></div>
-                            <span className="text-xs">Electricity (1 dot = 100,000 households)</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2 rounded-full" style={{ backgroundColor: '#f57f17' }}></div>
-                            <span className="text-xs">Oil (1 dot = 100,000 households)</span>
-                        </div>
+                        {Object.values(fuelTypes).map(fuel => (
+                            <div key={fuel.label} className="flex items-center">
+                                <div className="w-4 h-4 mr-2 rounded-full" style={{ backgroundColor: fuel.color }}></div>
+                                <span className="text-xs">{fuel.label} (1 dot = {householdsPerDot(fuel).toLocaleString('en-US')} households)</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
@@ -1368,18 +1406,12 @@ const DotDensityMap = ({
                         </button>
                     </div>
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2" style={{ backgroundColor: '#7e57c2' }}></div>
-                            <span className="text-xs">Gas</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2" style={{ backgroundColor: '#26a69a' }}></div>
-                            <span className="text-xs">Electricity</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2" style={{ backgroundColor: '#f57f17' }}></div>
-                            <span className="text-xs">Oil</span>
-                        </div>
+                        {PREDOMINANT_FUEL_LEGEND_ITEMS.map(item => (
+                            <div key={item.label} className="flex items-center">
+                                <div className="w-4 h-4 mr-2" style={{ backgroundColor: item.color }}></div>
+                                <span className="text-xs">{item.label}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}
@@ -1406,14 +1438,12 @@ const DotDensityMap = ({
                         </button>
                     </div>
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2" style={{ backgroundColor: '#ffee58' }}></div>
-                            <span className="text-xs">Rural Counties</span>
-                        </div>
-                        <div className="flex items-center">
-                            <div className="w-4 h-4 mr-2" style={{ backgroundColor: '#ff8a65' }}></div>
-                            <span className="text-xs">Urban Counties</span>
-                        </div>
+                        {COUNTY_TYPE_LEGEND_ITEMS.map(item => (
+                            <div key={item.label} className="flex items-center">
+                                <div className="w-4 h-4 mr-2" style={{ backgroundColor: item.color }}></div>
+                                <span className="text-xs">{item.label}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}

@@ -25,6 +25,7 @@ const Chatbot = ({
     isInputFocused,
     onInputClick,
     showingCounties,
+    mapLegend = null,
     isTaskPage = false,
     isTask2Page = false
 }) => {
@@ -304,7 +305,8 @@ const Chatbot = ({
                             • Find similar values and outliers<br>
                             • Describe patterns on the map<br>
                             • Describe state shapes<br>
-                            • Identify neighboring states`,
+                            • Identify neighboring states<br>
+                            • Explain the map legend`,
                     sender: 'bot'
                 }]);
                 setIsLoading(false);
@@ -375,7 +377,8 @@ const Chatbot = ({
                 question_id: questionId,
                 raw_county: focus?.county || null,
                 raw_state: focus?.states?.[0] || null,
-                showing_counties: showingCounties
+                showing_counties: showingCounties,
+                map_legend: mapLegend
             };
 
             const response = await fetch(`${apiUrl}/api/analyze-input`, {
@@ -458,7 +461,7 @@ const Chatbot = ({
                 setLastBotMessage(data.result); // Add this line to track last bot message
                 if (data.question_type === 'get_pattern' ||  data.question_type === 'urban_rural_comparison') {
                     onPatternQuestion(true);
-                } else {
+                } else if (data.question_type !== 'describe_legend') {
                     // Turn off spatial clusters for non-pattern questions
                     onPatternQuestion(false);
                 }

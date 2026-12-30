@@ -11,6 +11,7 @@ function App() {
   const [interactionFocus, setInteractionFocus] = useState('none'); // 'none', 'map', or 'chat'
   const [showingCounties, setShowingCounties] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [mapLegend, setMapLegend] = useState(null);
 
   const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
@@ -123,6 +124,7 @@ function App() {
           onMapClick={() => setInteractionFocus('map')}
           showingCounties={showingCounties}
           onShowingCountiesChange={handleShowingCountiesChange}
+          onLegendChange={setMapLegend}
         />
         <div
         role="status"
@@ -144,6 +146,7 @@ function App() {
           isInputFocused={interactionFocus === 'chat'}
           onInputClick={() => setInteractionFocus('chat')}
           showingCounties={showingCounties}
+          mapLegend={mapLegend}
         />
       </div>
     </div>

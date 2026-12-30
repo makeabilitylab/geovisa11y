@@ -59,7 +59,8 @@ class SemanticService:
             12. describe_shape - Shape description (e.g., "Can you describe the shape of X?")
             13. urban_rural_comparison - Comparing urban vs rural areas (e.g., "Is there a difference between urban and rural counties regarding their predominant heating fuels?")
             14. compare_neighbors - Comparing neighbors (e.g., "How does it compare to its neighbors?")
-            15. others - Conceptual/invalid questions (e.g., "What is X?" or invalid queries)
+            15. describe_legend - Questions about the map legend itself: what its colors, shades, outlines, or dots mean (e.g., "Can you tell me more about the legend?", "What do the colors mean?", "What does one dot represent?", "What does dark purple mean?"). Not for questions about a specific place's value.
+            16. others - Conceptual/invalid questions (e.g., "What is X?" or invalid queries)
 
             Respond with ONLY the category name, nothing else."""
 

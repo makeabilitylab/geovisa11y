@@ -3,6 +3,7 @@
 from flask import Blueprint, jsonify, request, make_response
 from services.data_service import fetch_data, answer_question, retrieve_value, fetch_fuel_data
 from services.semantic_service import SemanticService
+from services.legend_service import answer_legend_question
 import openai
 from config import DevelopmentConfig
 import traceback
@@ -146,6 +147,7 @@ def analyze_input():
         raw_county = data.get('raw_county')
         raw_state = data.get('raw_state')
         showing_counties = data.get('showing_counties', False)
+        map_legend = data.get('map_legend')
         
         # Fix for county context - if we have raw_county and raw_state but current_focus is just the state
         if raw_county and raw_state and (not isinstance(current_focus, dict) or not current_focus.get('county')):
@@ -228,6 +230,26 @@ def analyze_input():
             'step': 'question_type',
             'question_type': question_type
         })
+
+        # Legend questions refer to the map itself, not a location or dataset, so skip the ambiguity and scope checks
+        if question_type == 'describe_legend':
+            legend_answer = answer_legend_question(user_input, map_legend)
+            processing_time = time.time() - start_time
+
+            log_backend_processing(question_id, {
+                'step': 'final_result',
+                'result_type': 'legend_question',
+                'question_type': question_type,
+                'processing_time_ms': processing_time * 1000
+            })
+
+            return jsonify({
+                'result': legend_answer,
+                'dataset': current_dataset,
+                'question_type': question_type,
+                'processing_time_ms': processing_time * 1000,
+                'question_id': question_id
+            }), 200
 
         # 3. Handle pattern-related questions directly
         if question_type in ['get_pattern', 'find_outliers', 'urban_rural_comparison']:

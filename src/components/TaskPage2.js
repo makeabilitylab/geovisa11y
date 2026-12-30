@@ -11,6 +11,7 @@ function TaskPage2() {
   const [interactionFocus, setInteractionFocus] = useState('none'); // 'none', 'map', or 'chat'
   const [showingCounties, setShowingCounties] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [mapLegend, setMapLegend] = useState(null);
 
   const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
@@ -125,6 +126,7 @@ function TaskPage2() {
           onMapClick={() => setInteractionFocus('map')}
           showingCounties={showingCounties}
           onShowingCountiesChange={handleShowingCountiesChange}
+          onLegendChange={setMapLegend}
         />
         <div    
         role="status"
@@ -147,6 +149,7 @@ function TaskPage2() {
           onInputClick={() => setInteractionFocus('chat')}
           isTask2Page={true}
           showingCounties={showingCounties}
+          mapLegend={mapLegend}
         />
       </div>
     </div>
