@@ -1524,6 +1524,22 @@ def get_neighbors(state, county=None):
         row = con.execute("SELECT a_neighbor FROM state WHERE LOWER(state_name) = LOWER(?)", [state]).fetchone()
     return list(dict.fromkeys(name for name in parse_neighbors(row[0]) if name)) if row else []
 
+def connected_states(dataset, size, is_highest=True, start=None):
+    """Build a group of connected states with high or low values, adding the best neighbor each time"""
+    values = dict(con.execute(f"SELECT state_name, {dataset} FROM state").fetchall())
+    best = max if is_highest else min
+    group = [start or best(values, key=values.get)]
+    while len(group) < size:
+        neighbors = {name for state in group for name in get_neighbors(state)} - set(group)
+        if not neighbors:
+            break
+        group.append(best(sorted(neighbors), key=values.get))
+    metric_info = get_metric_info(dataset)
+    names = [f"{state} ({metric_info.format_value(values[state])})" for state in group]
+    return (f"One group of {len(group)} connected states with a {'high' if is_highest else 'low'} {metric_label(dataset)} is "
+            f"{', '.join(names[:-1])} and {names[-1]}. I started with {group[0]} and added the "
+            f"{'highest' if is_highest else 'lowest'} neighboring state each time.")
+
 def get_state_names():
     """Every state on the map, and whether it has county data"""
     return dict(con.execute("""

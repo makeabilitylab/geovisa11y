@@ -11,5 +11,6 @@ def chat_completion(messages, **kwargs):
         messages=messages,
         # GPT-6 models only accept a custom temperature when reasoning is off
         reasoning_effort="none",
+        timeout=30,  # seconds; the default is 10 minutes
         **kwargs
     )

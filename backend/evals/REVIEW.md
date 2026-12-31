@@ -11,10 +11,12 @@ Run the tests from `backend` with `python evals/run.py --label NAME`. Wording go
 - **find-extremum-3**: Maryland has both Baltimore City and Baltimore County, and the database calls both "Baltimore". The top one is the city.
 - **aggregate-3**: Uses the state's population divided by its area, not the average of its county values (141.49).
 - **filter-3**: Uses the same kind of state figure as aggregate-3.
-- **cluster-3**: More than one group is right. Accept any six connected states that include Mississippi, Louisiana and Arkansas.
+- **cluster-3**: More than one group is right. Accept any six connected states that include Mississippi, Louisiana and Arkansas. This case is checked in code, without the model.
 - **pattern-1**: Names can vary between runs. Accept any state from the right cluster.
 - **pattern-2**: Names can vary between runs. Accept any state from the right cluster.
 - **outlier-1**: Five states are outliers. The app gives three as examples, so any three are right.
+- **pattern-5**: Other examples from the South and extra detail about gas or oil are fine.
+- **pattern-6**: New York, North Carolina, Pennsylvania, Virginia and West Virginia are low-density outliers, so mentioning them is right.
 - **sort-5**: States with equal values can be numbered one place apart. Accept either number.
 - **spatial-relationships-1**: The database also lists Michigan, which only touches Illinois in Lake Michigan. Accept answers with or without it.
 - **spatial-relationships-3**: The database also lists Michigan, which only touches Illinois in Lake Michigan. Accept answers with or without it.
@@ -111,7 +113,7 @@ Run the tests from `backend` with `python evals/run.py --label NAME`. Wording go
 | 2 | is there a pattern here? | broadband, Texas | Yes, clustered across the US. More people lack access in the South (such as Mississippi and Louisiana), and fewer in New England (such as New Hampshire and Vermont) and parts of the West (Oregon and Nevada). Covers all states because counties are not showing. |
 | 3 | is there a pattern regarding counties with high populations here? | density, Virginia (counties showing) | Yes, clustered. High density in Northern Virginia (such as Arlington and Alexandria), low density in rural counties (such as Russell and Bath). |
 | 4 | is there a difference between urban and rural county regarding fuel usage? | fuel, Georgia (counties showing) | Yes. 25.0% of urban counties in Georgia mainly use gas, compared with 2.8% of rural counties. The rest mainly use electricity. |
-| 5 | What are the heating patterns across the Southern US? | fuel, no focus | Most Southern states mainly use electricity, such as Florida (91.2%), South Carolina (71.2%) and Alabama (66.8%). Says it uses the Census Bureau list of Southern states. |
+| 5 | What are the heating patterns across the Southern US? | fuel, no focus | 12 of the 17 Southern places mainly use electricity, such as Florida (91.2%), South Carolina (71.2%) and Alabama (66.8%). Delaware, the District of Columbia, Maryland, Oklahoma and West Virginia mainly use gas. Says it uses the Census Bureau list of Southern states. |
 | 6 H | Can you describe the pattern of population density nationwide? | density, New York | Clustered nationwide: high density in the Northeast, low density in the West and Plains. Covers all states even with New York focused. |
 
 ## Outlier

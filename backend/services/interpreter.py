@@ -31,11 +31,13 @@ INTENTS = {
     'extremum': 'The single highest or lowest state or county for a metric. Also when it asks which place is '
                 'highest on two metrics at once: list both metrics, and each one is answered.',
     'rank': 'An ordered list of the highest or lowest states or counties. '
-            'Also "which states have low X" without a number. Not for where named places rank: use other_calculation.',
+            'Also "which states have low X" without a number. Not for where named places rank, '
+            'or for which places use a fuel: use other_calculation.',
     'average': 'The mean of a metric.',
     'range': 'The minimum and maximum of a metric across states.',
     'filter': 'States or counties where a metric is above, below or equal to a number given in the question.',
     'similar': 'States with a value close to that of one state.',
+    'connected_group': 'A group of a given number of states that all connect, with high or low values. Put the number in limit.',
     'pattern': 'Whether a metric has a spatial pattern, clusters, or hot and cold spots, or a description of it, '
                'across the country or in one state. For a region such as the South, use other_calculation.',
     'outliers': 'Places that stand out from their neighbors.',
@@ -43,7 +45,7 @@ INTENTS = {
     'legend': 'What the colors, dots or outlines on the map mean. Not why there are more of them somewhere.',
     'other_calculation': 'Needs these metrics but none of the operations above fits: a median, total or count, a '
                          'filter against another place\'s value or an average, a filter with several conditions, the rank of '
-                         'named places, the most common fuel, groups of connected states, or a region such as the South.',
+                         'named places, which places use or mainly use a fuel or something other than it, or a region such as the South.',
     'knowledge': 'An explanation, definition, reason, capital, or the shape of a place ("what does it look like"). Also any fact '
                  'about a city, and whether two things are related, even if one of them is not in the metrics list.',
     'missing_data': 'Asks for values, a ranking or a comparison of something that is not in the metrics list below, '
@@ -80,7 +82,7 @@ points_to_focus: true only when words such as "here", "this state", "this county
 
 level: "county" when it asks about counties or this county, "state" when it asks about states, this state, or the whole country, otherwise null.
 
-direction: "lowest" for the lowest, least, fewest or smallest, "highest" for the opposite, otherwise null. Think about the metric: the best broadband access is the lowest no_broadband_percent.
+direction: "lowest" for the lowest, least, fewest or smallest, "highest" for the opposite, otherwise null. Think about the metric: the best broadband access is the lowest no_broadband_percent, and low access is the highest.
 
 limit: how many places a ranking asks for, otherwise null.
 

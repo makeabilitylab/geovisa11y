@@ -7,6 +7,7 @@ Which places an answer covers is decided here, not by the model:
 - Patterns and outliers use the counties of the focused state only while counties are showing.
 """
 from services import data_service as data
+from services.analyst_service import analyze
 from services.interpreter import METRICS, interpret
 from services.legend_service import answer_legend_question, describe_legend
 from services.openai_client import chat_completion
@@ -26,7 +27,9 @@ METRIC_MEANINGS = {
 KNOWLEDGE_PROMPT = """You answer questions about US geography, demographics and maps for a screen reader user.
 - Use plain sentences without Markdown, in under 70 words.
 - Facts from the map are given below. If they have values for the places in the question, start with those values, copied exactly. Leave out facts that are not relevant.
+- When asked whether two things are related, explain the general relationship from what you know, even if the map only has one of them.
 - When asked for the shape of a place or what it looks like, describe the outline of its borders: the overall shape, which sides are straight, and which follow a river or coast.
+- When asked what a metric means, give its full definition from the facts, including every group it lists.
 - When asked why, always give the likely reasons from what you know about the area. The facts only show what is true, not why. Don't point out that the map doesn't explain it.
 - When asked about a color or dots on the map, first say what they stand for.
 - When you name a county, also name its state.
@@ -70,6 +73,7 @@ class Request:
         self.condition = interpretation['condition']
         self.subject = interpretation['subject']
         self.question = interpretation['standalone_question']
+        self.sql = None  # set when the data analyst answers
         self.metrics = list(dict.fromkeys(interpretation['metrics']))
         self.cities = [place for place in interpretation['places'] if place['type'] == 'city']
 
@@ -235,6 +239,8 @@ def answer_filter(request):
         return answer_rank(request)
     if len(request.metrics) != 1 or request.condition['value'] is None or request.condition['compared_with']:
         return answer_other_calculation(request)
+    if request.level == 'county' and not request.states and not request.view['states']:
+        return answer_other_calculation(request)
     state = request.county_scope()
     return reply(data.filter_places(column(request.metrics[0], bool(state)), request.condition['operator'],
                                     request.condition['value'], state), 'filter')
@@ -269,6 +275,13 @@ def pattern_column(request, state):
     if metric == 'population' and request.view['dataset'] == 'ppl_densit':
         metric = 'population_density'
     return column(metric, bool(state))
+
+
+def answer_connected_group(request):
+    if request.level == 'county' or not request.limit or len(request.metrics) != 1:
+        return answer_other_calculation(request)
+    start = request.states[0] if request.states else None
+    return reply(data.connected_states(column(request.metrics[0]), request.limit, request.is_highest, start), 'analysis')
 
 
 def answer_pattern(request):
@@ -332,8 +345,14 @@ def answer_unsupported_action(request):
 
 
 def answer_other_calculation(request):
-    # The data analyst will answer these
-    return reply("I can't work that out from the map's data yet. I can look up and compare places, "
+    analysis = analyze(request.question)
+    request.sql = analysis['sql']
+    if analysis['answer']:
+        return reply(analysis['answer'], 'analysis')
+    if analysis['missing']:
+        request.subject = analysis['missing']
+        return answer_missing_data(request)
+    return reply("I couldn't work that out from the map's data. I can look up and compare places, "
                  'find the highest and lowest, and describe patterns.', 'others')
 
 
@@ -349,6 +368,7 @@ HANDLERS = {
     'range': answer_range,
     'filter': answer_filter,
     'similar': answer_similar,
+    'connected_group': answer_connected_group,
     'pattern': answer_pattern,
     'outliers': answer_outliers,
     'urban_rural': answer_urban_rural,
@@ -358,7 +378,7 @@ HANDLERS = {
     'unsupported_action': answer_unsupported_action,
     'other_calculation': answer_other_calculation,
 }
-NEEDS_METRIC = {'retrieve', 'compare', 'compare_neighbors', 'extremum', 'rank', 'average', 'range', 'filter', 'similar',
+NEEDS_METRIC = {'retrieve', 'compare', 'compare_neighbors', 'extremum', 'rank', 'average', 'range', 'filter', 'similar', 'connected_group',
                 'pattern', 'outliers'}
 
 
@@ -372,6 +392,7 @@ def answer(question, view):
             request.metrics = [next((name for name, columns in METRICS.items() if columns[0] == view['dataset']),
                                     'gas_households')]
         response = HANDLERS[request.intent](request)
+        interpretation['sql'] = request.sql
         if not response.get('is_action') and not response.get('result'):
             raise NeedsClarification("I couldn't find an answer to that. Could you ask it another way?")
     except NeedsClarification as problem:

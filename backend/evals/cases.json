@@ -1175,11 +1175,12 @@
         12.3,
         11.8
       ],
-      "reference_sql": "SELECT state_name, pct_no_bb_ FROM state WHERE state_name IN ('Mississippi', 'Louisiana', 'Arkansas', 'Alabama', 'Oklahoma', 'Tennessee')"
+      "reference_sql": "SELECT state_name, pct_no_bb_ FROM state WHERE state_name IN ('Mississippi', 'Louisiana', 'Arkansas', 'Alabama', 'Oklahoma', 'Tennessee')",
+      "connected_states": 6
     },
     "source": "study b3 5a76db75 (failed in study: Scope Assessor error)",
     "held_out": false,
-    "note": "More than one group is right. Accept any six connected states that include Mississippi, Louisiana and Arkansas."
+    "note": "More than one group is right. Accept any six connected states that include Mississippi, Louisiana and Arkansas. This case is checked in code, without the model."
   },
   {
     "id": "cluster-4",
@@ -1351,7 +1352,7 @@
     },
     "expected": {
       "kind": "data",
-      "answer": "Most Southern states mainly use electricity, such as Florida (91.2%), South Carolina (71.2%) and Alabama (66.8%).",
+      "answer": "12 of the 17 Southern places mainly use electricity, such as Florida (91.2%), South Carolina (71.2%) and Alabama (66.8%). Delaware, the District of Columbia, Maryland, Oklahoma and West Virginia mainly use gas.",
       "wording": "Says it uses the Census Bureau list of Southern states.",
       "metric": "pct_electr",
       "scope": "Southern states",
@@ -1364,7 +1365,8 @@
       "reference_sql": "SELECT state_name, pct_electr FROM state WHERE state_name IN ('Florida', 'South Carolina', 'Alabama')"
     },
     "source": "study b6 2397c313",
-    "held_out": false
+    "held_out": false,
+    "note": "Other examples from the South and extra detail about gas or oil are fine."
   },
   {
     "id": "pattern-6",
@@ -1405,7 +1407,8 @@
       "min_places": 2
     },
     "source": "study s5 60fa5af1",
-    "held_out": true
+    "held_out": true,
+    "note": "New York, North Carolina, Pennsylvania, Virginia and West Virginia are low-density outliers, so mentioning them is right."
   },
   {
     "id": "outlier-1",

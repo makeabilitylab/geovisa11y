@@ -31,6 +31,7 @@ os.environ.pop('MONGO_URI', None)
 from flask import Flask  # noqa: E402
 from routes import api as api_module  # noqa: E402
 from routes.log_routes import logs_collection  # noqa: E402
+from services.data_service import get_neighbors, get_state_names  # noqa: E402
 from services.openai_client import chat_completion  # noqa: E402
 
 assert logs_collection is None, 'Test questions would be saved to the study logs'
@@ -128,6 +129,20 @@ def check_facts(expected, text):
     return problems
 
 
+def check_connected(text, size):
+    """Check that the states in the answer are one connected group of the right size."""
+    states = {state for state in get_state_names() if has_place(text, state)}
+    if len(states) != size:
+        return [f'expected {size} states, got {len(states)}']
+    reached, waiting = set(), [min(states)]
+    while waiting:
+        state = waiting.pop()
+        if state not in reached:
+            reached.add(state)
+            waiting += [name for name in get_neighbors(state) if name in states]
+    return [] if reached == states else [f"not connected: {', '.join(sorted(states - reached))}"]
+
+
 JUDGE_PROMPT = """You check answers from a map assistant used by screen reader users.
 Compare the actual answer with the expected answer and decide if it is correct.
 
@@ -165,6 +180,9 @@ def grade(case, answer):
     if isinstance(answer, dict):
         return [f"no answer, got {answer.get('action_type') or 'an empty reply'}"]
     problems = check_facts(expected, answer)
+    if expected.get('connected_states'):
+        # The model gets state borders wrong, so code decides this one
+        return problems + check_connected(answer, expected['connected_states'])
     correct, reason = judge(case, answer)
     return problems if correct else problems + [f'judge: {reason}']
 
